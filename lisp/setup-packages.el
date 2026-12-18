@@ -1,0 +1,26 @@
+;;; setup-packages.el --- 软件源与依赖安装 -*- lexical-binding: t; -*-
+
+(require 'package)
+(add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
+(package-initialize)
+(require 'use-package)
+
+;; popupinfo 随 Corfu 发布。内置包由 Emacs 自己管理。
+(defconst my-packages
+  '(doom-modeline nerd-icons dashboard corfu cape vertico orderless
+    marginalia consult embark embark-consult magit diff-hl tempel dape
+    paredit rainbow-delimiters sly zig-mode))
+
+(defun my-install-packages ()
+  "刷新索引并安装缺失的扩展，可在网络恢复后重新执行。"
+  (interactive)
+  (let ((missing (seq-remove #'package-installed-p my-packages)))
+    (when missing
+      (package-refresh-contents)
+      (dolist (pkg missing)
+        (condition-case err
+            (package-install pkg)
+          (error (display-warning 'setup-packages
+                                  (format "%s: %s" pkg (error-message-string err)))))))))
+
+(provide 'setup-packages)

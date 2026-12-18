@@ -1,0 +1,16 @@
+;; -*- mode: lisp-data; -*-
+fundamental-mode
+(today (format-time-string "%Y-%m-%d"))
+
+emacs-lisp-mode
+(req "(require '" p ")")
+(defun "(defun " p " (" p ")" n> "\"" p "\"" n> r ")")
+
+rust-ts-mode
+(dbg "dbg!(" r ");")
+
+go-ts-mode
+(iferr "if err != nil {" n> "return err" n> "}")
+
+c-ts-mode
+(inc "#include <" p ">")

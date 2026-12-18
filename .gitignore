@@ -1,0 +1,16 @@
+/elpa/
+/eln-cache/
+/tree-sitter/
+/var/
+/custom.el
+*.elc
+*~
+/transient/
+/projects
+/history
+/recentf
+/bookmarks
+/eshell/
+/auto-save-list/
+/network-security.data
+/.cache/
