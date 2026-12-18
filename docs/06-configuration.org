@@ -1,0 +1,58 @@
+* 在 IELM 里读懂一段配置
+按 C-c i 打开 IELM，逐条输入下面的表达式。S-expression 可以是数字、符号或列表。普通函数调用将首项作为函数，其余表达式先求值。引号阻止求值，let 和 defun 等特殊形式有自己的求值规则。
+#+begin_src emacs-lisp
+(+ 1 2)                              ; 3
+'(+ 1 2)                             ; 原样返回列表
+(let ((x 3)) (* x x))                ; 临时绑定，结果为 9
+(mapcar (lambda (x) (+ x 1)) '(1 2)) ; 匿名函数，得到 (2 3)
+(defun demo-square (x) (* x x))
+(demo-square 6)                      ; 36
+#+end_src
+defun 在当前 Emacs 会话中定义函数。要让它能从 M-x 调用，需要 interactive 声明。setq 给变量赋值，setq-local 只改变当前缓冲区的绑定，setopt 设置用户选项并调用自定义设置器。[[file:../lisp/setup-dev.el][Tree-sitter 配置]] 用 setopt 更新模式映射，仅修改变量值可能漏掉这一步。
+
+* 一次启动的顺序
+1. [[file:../early-init.el][early-init.el]] 控制早期界面并关闭自动包激活。
+2. [[file:../init.el][init.el]] 把 lisp 目录加入 load-path，加载本机 custom.el，后续模块可能覆盖同名设置。
+3. [[file:../lisp/setup-packages.el][包模块]] 用 package-initialize 激活已有包。首次交互启动按条件下载缺少的扩展，批处理不自动下载。新增依赖后执行 M-x my-install-packages 再重启。
+4. require 按功能名查找，文件末尾的 provide 声明该功能已经可用。再次 require 通常不会重新执行模块。用 M-x locate-library 查看实际文件，C-h f 查看已加载函数的源码入口。
+
+* 把声明翻译成人话
+下面是阅读示例，配置已提供对应功能，无需再次求值。
+#+begin_src emacs-lisp
+(use-package eshell
+  :bind ("C-c e" . eshell))
+#+end_src
+字符串表示键序列，点对另一端是命令。package.el 管理包的安装和激活，use-package 描述加载条件及配置，本仓库集中维护 my-packages。
+
+| 关键字 | 时机和作用 |
+|-----+-----|
+| :init | 处理声明时先运行，适合提前设变量 |
+| :config | 库加载成功后运行，可调用库里的函数 |
+| :custom | 通过用户选项系统配置变量 |
+| :commands | 声明按命令自动加载 |
+| :bind | 绑定按键，可触发延迟加载 |
+| :hook | 在模式等钩子上登记函数 |
+| :after | 指定依赖功能加载后的顺序，不负责安装 |
+| :defer / :demand | 推迟加载或明确要求加载 |
+
+对照 [[file:../lisp/setup-completion.el][补全模块]]，先找到 corfu 的全局启用位置，再看 corfu-popupinfo 为什么写 :after。用 M-: 执行 =(featurep 'corfu)= 检查库是否已加载，=(locate-library "corfu")= 则检查能否找到库。
+
+* 尝试自己的命令
+在临时 .el 缓冲区逐个表达式按 C-x C-e。示例只在当前缓冲区绑定快捷键。
+#+begin_src emacs-lisp
+(defun demo-buffer-name ()
+  "显示当前缓冲区名称。"
+  (interactive)
+  (message "%s" (buffer-name)))
+(local-set-key (kbd "C-c z") #'demo-buffer-name)
+#+end_src
+用 C-h k C-c z 核对，再按 C-c z。若要持久化，在 lisp 下建立同名模块，末尾 provide，在入口 require。第三方依赖加入 my-packages 后再写声明。按键可用 :bind 或 keymap-set，先确认没有占用现有前缀。
+
+* 出错时逐层定位
+- 启动失败用 emacs --debug-init 读取调用栈。用 emacs -Q 对照干净环境，C-h e 查看消息。
+- 命令缺失先查 M-x locate-library，再查 C-h f 和 C-h k。M-x check-parens 检查括号，M-x toggle-debug-on-error 临时追踪运行错误。
+- 已安装依赖与语法库时，在仓库根目录运行 [[file:../test/smoke.el][ERT 回归测试]]。批处理显式加载入口，不能替代图形界面验证。
+#+begin_src sh
+emacs -Q --batch -l early-init.el -l init.el -l test/smoke.el -f ert-run-tests-batch-and-exit
+#+end_src
+参考 [[https://www.gnu.org/software/emacs/manual/html_node/elisp/][Elisp 手册]]、[[https://www.gnu.org/software/emacs/manual/html_node/use-package/][use-package 手册]]。
