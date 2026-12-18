@@ -63,7 +63,7 @@
                   'face (doom-modeline-face 'doom-modeline-lsp-success)))
      ((and buffer-file-name
            (memq major-mode '(go-ts-mode zig-mode rust-ts-mode c-ts-mode)))
-      (propertize " LSP 未连接 " 'face (doom-modeline-face 'shadow))))))
+      (propertize " LSP offline " 'face (doom-modeline-face 'shadow))))))
 
 (doom-modeline-def-modeline 'main
   '(bar my-project vcs buffer-info-simple remote-host matches selection-info)
