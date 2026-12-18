@@ -2,16 +2,23 @@
 
 (require 'setup-ui)
 
+(defun my-tab-format (tab tabs)
+  "在原生标签上插入文件图标，沿用 TAB 的背景和鼠标操作。"
+  (let* ((label (tab-line-tab-name-format-default tab tabs))
+         (file (and (bufferp tab) (buffer-local-value 'buffer-file-name tab)))
+         (icon (when (and file (display-graphic-p) my-icons-p (featurep 'nerd-icons))
+                 (nerd-icons-icon-for-file (file-name-nondirectory file))))
+         (prefix (if icon (concat " " icon " ") (copy-sequence " "))))
+    ;; 直接在标签文字上叠加图标字体，避免 display 替换串露出底色。
+    (set-text-properties 0 (length prefix) (text-properties-at 0 label) prefix)
+    (when icon
+      (add-face-text-property 1 (1- (length prefix))
+                              (get-text-property 0 'face icon) nil prefix))
+    (concat prefix label)))
+
 (defun my-tab-name (buffer &optional _buffers)
-  "显示 BUFFER 的名称，图形界面为文件添加类型图标。"
-  (let ((file (buffer-local-value 'buffer-file-name buffer)))
-    (concat " "
-            ;; 用 display 保留图标字体，避免标签自身的 face 将其覆盖。
-            (when (and file (display-graphic-p) my-icons-p (featurep 'nerd-icons))
-              (concat (propertize " " 'display
-                                  (nerd-icons-icon-for-file (file-name-nondirectory file)))
-                      " "))
-            (buffer-name buffer) " ")))
+  "在 BUFFER 名称与关闭按钮之间留出间距。"
+  (concat (buffer-name buffer) " "))
 
 (use-package tab-line
   :demand t
@@ -24,6 +31,7 @@
   (setq tab-line-exclude-buffers '(or "^[ *]" (derived-mode dashboard-mode))
         tab-line-tabs-window-buffers-filter-function #'tab-line-tabs-non-excluded
         tab-line-tab-name-function #'my-tab-name
+        tab-line-tab-name-format-function #'my-tab-format
         tab-line-new-button-show nil
         tab-line-close-tab-function 'bury-buffer)
   ;; 复用原生关闭按钮的鼠标映射，修改过的文件用圆点标识。
