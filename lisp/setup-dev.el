@@ -15,6 +15,14 @@
     (unless (treesit-language-available-p lang)
       (treesit-install-language-grammar lang))))
 
+;; 保留 gofmt 的制表符，让显示宽度和自动缩进都按 4 列计算。
+(defun my-go-indent ()
+  (setq-local tab-width 4
+              go-ts-indent-offset 4))
+
+(use-package go-ts-mode
+  :hook ((go-ts-mode go-mod-ts-mode go-work-ts-mode) . my-go-indent))
+
 (use-package zig-mode :mode "\\.zig\\'")
 (use-package eldoc :config (global-eldoc-mode 1))
 (use-package xref :defer t)
