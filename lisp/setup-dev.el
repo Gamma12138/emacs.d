@@ -40,10 +40,11 @@
 ;; Eglot 自带这四种语言的服务映射，并接入 Flymake、Eldoc、Xref。
 (use-package eglot
   :commands eglot-ensure
-  ;; Emacs 31 的 Eglot 自动启用内联提示，gopls 需要另行指定提示种类。
+  ;; Emacs 31 的 Eglot 按服务器能力自动启用语义高亮和内联提示。
   :init
   (setq-default eglot-workspace-configuration
-                '(:gopls (:hints (:assignVariableTypes t
+                '(:gopls (:semanticTokens t
+                         :hints (:assignVariableTypes t
                                   :rangeVariableTypes t
                                   :parameterNames t))))
   :hook ((rust-ts-mode go-ts-mode c-ts-mode zig-mode) . my-eglot-maybe-start)
@@ -51,7 +52,8 @@
          ("C-c l a" . eglot-code-actions)
          ("C-c l f" . eglot-format-buffer)
          :map eglot-mode-map
-         ("C-c l h" . eglot-inlay-hints-mode)))
+         ("C-c l h" . eglot-inlay-hints-mode)
+         ("C-c l s" . eglot-semantic-tokens-mode)))
 (use-package dape :bind ("C-c d" . dape))
 (use-package magit :bind ("C-x g" . magit-status))
 (use-package diff-hl
