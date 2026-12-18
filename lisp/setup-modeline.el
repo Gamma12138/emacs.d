@@ -1,0 +1,72 @@
+;;; setup-modeline.el --- 按缓冲区用途组织状态栏 -*- lexical-binding: t; -*-
+
+(require 'doom-modeline)
+
+(setq doom-modeline-env-version nil
+      doom-modeline-lsp-progress nil
+      doom-modeline-buffer-encoding 'nondefault
+      doom-modeline-enable-word-count t
+      doom-modeline-continuous-word-count-modes '(org-mode)
+      flymake-suppress-zero-counters t)
+
+;; 在访问文件时识别项目，避免每次重绘都搜索目录。
+(defvar-local my-modeline-project nil)
+(defun my-modeline-update-project ()
+  (setq my-modeline-project
+        (when (and buffer-file-name (not (file-remote-p default-directory)))
+          (let ((project (project-current))
+                (module (and (derived-mode-p 'go-ts-mode 'go-mod-ts-mode)
+                             (locate-dominating-file default-directory "go.mod"))))
+            (cond (project (project-name project))
+                  (module (file-name-nondirectory (directory-file-name module))))))))
+(add-hook 'find-file-hook #'my-modeline-update-project)
+(add-hook 'after-set-visited-file-name-hook #'my-modeline-update-project)
+
+(doom-modeline-def-segment my-project
+  (when (and my-modeline-project (> (window-width) 90))
+    (propertize (concat " " my-modeline-project " ")
+                'face (doom-modeline-face 'doom-modeline-project-name))))
+
+;; 直接使用 Flymake 缓存的非零计数，并保留原生点击操作。
+(doom-modeline-def-segment my-diagnostics
+  (when (bound-and-true-p flymake-mode)
+    (mapconcat
+     (lambda (entry)
+       (let ((count (string-trim (format-mode-line (cdr entry)))))
+         (unless (equal count "")
+           (concat " " (propertize (car entry) 'face (get-text-property 0 'face count))
+                   count))))
+     '(("E" . flymake-mode-line-error-counter)
+       ("W" . flymake-mode-line-warning-counter)
+       ("I" . flymake-mode-line-note-counter)) "")))
+
+(doom-modeline-def-segment my-position
+  (let ((percent (/ (* 100 (- (point) (point-min)))
+                    (max 1 (- (point-max) (point-min))))))
+    (if (< (window-width) 80) "  %l:%c "
+      (format "  Ln %%l, Col %%c  %d%%%% " percent))))
+
+(doom-modeline-def-modeline 'main
+  '(bar my-project vcs buffer-info-simple remote-host matches selection-info)
+  '(my-diagnostics lsp input-method buffer-encoding major-mode my-position))
+(doom-modeline-def-modeline 'my-org
+  '(bar buffer-info-simple matches selection-info)
+  '(word-count input-method buffer-encoding major-mode my-position))
+(doom-modeline-def-modeline 'my-directory
+  '(bar buffer-default-directory remote-host)
+  '(major-mode my-position))
+(doom-modeline-def-modeline 'speedbar '(bar " Files "))
+(add-to-list 'doom-modeline-mode-alist '(org-mode . my-org) t)
+(add-to-list 'doom-modeline-mode-alist '(dired-mode . my-directory))
+;; Doom Modeline 在主模式切换后设置布局，此处最后隐藏启动页状态栏。
+(defun my-modeline-hide-dashboard ()
+  (when (derived-mode-p 'dashboard-mode)
+    (setq-local mode-line-format nil)))
+(add-hook 'after-change-major-mode-hook #'my-modeline-hide-dashboard 90)
+
+(when (custom-theme-enabled-p 'tokyo-night)
+  (set-face-attribute 'doom-modeline-bar nil :background "#7aa2f7")
+  (dolist (face '(doom-modeline-vcs-default doom-modeline-lsp-success))
+    (set-face-attribute face nil :foreground "#9ece6a")))
+
+(provide 'setup-modeline)

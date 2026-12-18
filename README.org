@@ -80,6 +80,7 @@
 |---------------------+--------------------------------------------|
 | [[file:lisp/setup-packages.el][setup-packages.el]]   | 软件源、依赖清单、安装命令                 |
 | [[file:lisp/setup-core.el][setup-core.el]]       | 历史、备份、项目、目录、终端和按键提示     |
+| [[file:lisp/setup-modeline.el][setup-modeline.el]]   | 项目、诊断、光标位置与各模式的状态栏       |
 | [[file:lisp/setup-ui.el][setup-ui.el]]         | 主题、状态栏、图标和启动页                 |
 | [[file:lisp/setup-tabs.el][setup-tabs.el]]       | 窗口标签、文件图标和切换键                 |
 | [[file:lisp/setup-fonts.el][setup-fonts.el]]      | 图形窗口的中英文等宽字体                   |

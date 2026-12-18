@@ -14,7 +14,9 @@
   (and (display-graphic-p) (find-font (font-spec :family "Symbols Nerd Font Mono")) t))
 (use-package doom-modeline
   :init (setq doom-modeline-icon my-icons-p)
-  :config (doom-modeline-mode 1))
+  :config
+  (require 'setup-modeline)
+  (doom-modeline-mode 1))
 (use-package dashboard
   :init
   (setq dashboard-startup-banner
