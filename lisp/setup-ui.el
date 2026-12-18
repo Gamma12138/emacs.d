@@ -1,6 +1,9 @@
 ;;; setup-ui.el --- 主题、状态栏和启动页 -*- lexical-binding: t; -*-
 
-(load-theme 'modus-vivendi t)
+;; 离线首次启动时保留内置深色主题作为后备。
+(load-theme (if (memq 'tokyo-night (custom-available-themes))
+                'tokyo-night
+              'modus-vivendi) t)
 (column-number-mode 1)
 (global-hl-line-mode 1)
 (add-hook 'prog-mode-hook #'display-line-numbers-mode)
@@ -14,7 +17,10 @@
   :config (doom-modeline-mode 1))
 (use-package dashboard
   :init
-  (setq dashboard-startup-banner 'official
+  (setq dashboard-startup-banner
+        (let ((icon (expand-file-name
+                     "images/icons/hicolor/128x128/apps/emacs.png" data-directory)))
+          (if (and (display-images-p) (file-readable-p icon)) icon 'official))
         dashboard-items '((recents . 8) (projects . 5) (bookmarks . 5))
         dashboard-projects-backend 'project-el
         dashboard-set-heading-icons my-icons-p

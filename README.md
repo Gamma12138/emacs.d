@@ -1,6 +1,6 @@
 # Emacs 配置
 
-面向启用 Tree-sitter 的 Emacs 31.1，默认使用深色 Modus Vivendi。项目管理、语言服务、诊断、文件管理和终端都使用 Emacs 内置功能。
+面向启用 Tree-sitter 的 Emacs 31.1，默认使用 Tokyo Night 深色主题。图形界面的 Dashboard 使用 Emacs 自带的桌面图标。项目管理、语言服务、诊断、文件管理和终端都使用 Emacs 内置功能。
 
 ## 启动
 
