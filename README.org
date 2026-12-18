@@ -42,6 +42,20 @@
 | M-+ / M-*                   | 补全模板 / 选择模板                    |
 | C-c i / C-x C-e             | 打开 IELM / 求值前一个表达式           |
 
+* Org 写作与任务管理
+
+按 =C-c c t= 记录任务，输入标题后按 =C-c C-c= 保存，或按 =C-c C-k= 放弃。个人文件保存在 =~/org/= 中，首次记录时自动创建对应文件。
+
+| 快捷键  | 记录类型           | 保存位置    |
+|---------+--------------------+-------------|
+| C-c c t | 待办任务           | inbox.org   |
+| C-c c n | 带来源链接的笔记   | notes.org   |
+| C-c c j | 按年月日归档的日记 | journal.org |
+
+在任务标题上按 =C-c C-t= 选择 TODO、NEXT、WAIT、DONE 或 CANCELLED。完成时自动记录时间。用 =C-c C-s= 安排日期，或用 =C-c C-d= 设置截止日期。按 =C-c a a= 查看从周一开始的周议程，按 =C-c a t= 查看包括未排期任务在内的待办列表。议程读取 =~/org/= 顶层的 Org 文件。
+
+写作时自动缩进并按窗口宽度折行。按 =C-c o= 记住当前位置，在 Org 中按 =C-c C-l= 插入链接，回车打开。行首输入 =<s= 后按 TAB 插入代码块，按 =C-c '= 在独立缓冲区编辑代码。执行 Babel 代码仍需确认。
+
 * 修改与验证
 
 =early-init.el= 处理启动界面，由 =init.el= 按顺序加载下列模块。扩展、编译缓存、语法库、运行记录和 Customize 写入的 =custom.el= 均由 Git 忽略。
@@ -55,8 +69,9 @@
 | [[file:lisp/setup-completion.el][setup-completion.el]] | 小缓冲区、正文补全和仓库根目录的 templates |
 | [[file:lisp/setup-dev.el][setup-dev.el]]        | 语法库、语言服务、调试与 Git 差异标记      |
 | [[file:lisp/setup-lisp.el][setup-lisp.el]]       | Paredit、彩色括号、IELM 和 SLY             |
+| [[file:lisp/setup-org.el][setup-org.el]]        | Org 写作、任务捕获和议程                   |
 
-安装扩展和语法库后，在仓库根目录执行以下命令检查依赖、模式选择和解析器。测试不会启动语言服务器。
+安装扩展和语法库后，在仓库根目录执行以下命令检查依赖、模式选择、解析器和 Org 任务捕获。测试不会启动语言服务器。
 
 #+begin_src sh
 emacs -Q --batch -l early-init.el -l init.el -l test/smoke.el -f ert-run-tests-batch-and-exit

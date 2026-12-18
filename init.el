@@ -16,3 +16,4 @@
 (require 'setup-completion)
 (require 'setup-dev)
 (require 'setup-lisp)
+(require 'setup-org)
