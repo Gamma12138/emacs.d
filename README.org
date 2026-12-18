@@ -12,7 +12,7 @@
 3. [[file:docs/03-completion.org][补全、搜索与交互体系]]  Vertico、Orderless、Consult、Embark、Corfu、Cape、Tempel
 4. [[file:docs/04-development.org][编程环境与开发工具]]  Tree-sitter、Eglot、Flymake、Xref、SLY、Magit、Dape
 5. [[file:docs/05-org.org][Org 写作与任务管理]]  Capture、Agenda、Babel、导出
-6. [[file:docs/06-configuration.org][Emacs Lisp 与配置入门]]  IELM、package.el、use-package、ERT
+6. [[file:docs/06-configuration.org][Emacs Lisp 与配置入门]]  IELM、package.el、use-package、配置排错
 7. [[file:docs/07-comparison.org][插件对比与现代 Emacs 生态演进]]  lsp-mode、lsp-bridge、Company、Helm、Ivy、Projectile 等
 
 * 启动
@@ -68,7 +68,7 @@
 
 写作时自动缩进并按窗口宽度折行。按 =C-c o= 记住当前位置，在 Org 中按 =C-c C-l= 插入链接，回车打开。行首输入 =<s= 后按 TAB 插入代码块，按 =C-c '= 在独立缓冲区编辑代码。执行 Babel 代码仍需确认。
 
-* 修改与验证
+* 配置模块
 
 =early-init.el= 处理启动界面，由 =init.el= 按顺序加载下列模块。扩展、编译缓存、语法库、运行记录和 Customize 写入的 =custom.el= 均由 Git 忽略。
 
@@ -83,11 +83,6 @@
 | [[file:lisp/setup-lisp.el][setup-lisp.el]]       | Paredit、彩色括号、IELM 和 SLY             |
 | [[file:lisp/setup-org.el][setup-org.el]]        | Org 写作、任务捕获和议程                   |
 
-安装扩展和语法库后，在仓库根目录执行以下命令检查依赖、模式选择、解析器和 Org 任务捕获。测试不会启动语言服务器。
-
-#+begin_src sh
-emacs -Q --batch -l early-init.el -l init.el -l test/smoke.el -f ert-run-tests-batch-and-exit
-#+end_src
 
 * 许可
 

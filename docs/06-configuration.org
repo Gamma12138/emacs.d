@@ -64,10 +64,6 @@ defun 在当前 Emacs 会话中定义函数。要让它能从 M-x 调用，需�
 * 出错时逐层定位
 - 启动失败用 emacs --debug-init 读取调用栈。用 emacs -Q 对照干净环境，C-h e 查看消息。
 - 命令缺失先查 M-x locate-library，再查 C-h f 和 C-h k。M-x check-parens 检查括号，M-x toggle-debug-on-error 临时追踪运行错误。
-- 已安装依赖与语法库时，在仓库根目录运行 [[file:../test/smoke.el][ERT 回归测试]]。批处理显式加载入口，不能替代图形界面验证。
-#+begin_src sh
-emacs -Q --batch -l early-init.el -l init.el -l test/smoke.el -f ert-run-tests-batch-and-exit
-#+end_src
 参考 [[https://www.gnu.org/software/emacs/manual/html_node/elisp/][Elisp 手册]]、[[https://www.gnu.org/software/emacs/manual/html_node/use-package/][use-package 手册]]。
 
 [[file:../README.org][返回首页]] · [[file:05-org.org][上一篇]] · [[file:07-comparison.org][下一篇]]
