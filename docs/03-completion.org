@@ -1,0 +1,46 @@
+* 先看光标在哪里
+按 M-x 后，底部提示你选一条命令。写代码时，光标旁提示你补全一个名字。两者共享 Emacs 的补全协议，但发生在不同位置，调试时先分清入口。实际绑定见 [[file:../lisp/setup-completion.el][补全配置]]。
+
+#+begin_example
+命令或 Consult → 候选集合 → Orderless 等匹配样式 → Vertico 列表
+                                                   ├ Marginalia 注释
+                                                   └ Embark 目标动作
+正文 → completion-at-point → CAPF 提供范围和集合 → Corfu 弹窗
+                                                   └ Popupinfo 文档
+#+end_example
+
+* 小缓冲区的六个角色
+1. Consult 提供具体命令，例如读出当前缓冲区的行。M-x 自己也能提供命令列表，无需经过 Consult。
+2. Orderless 把输入拆成多个匹配条件。试在 M-x 输入 line consult，两个词可以颠倒。条件支持正则，标点可能有特殊意义。
+3. Vertico 纵向显示结果。用 C-n、C-p 移动，RET 确认，C-g 退出。
+4. Marginalia 按候选类别补充说明，例如命令文档或文件属性。说明文字通常不参与匹配。
+5. Embark 根据光标下或当前候选的类型提供操作。文件可以复制路径，命令可以查帮助。用 C-. 查看菜单，先读说明再选择。
+6. embark-consult 将 Consult 的预览接入 Embark 收集缓冲区，可把暂时的搜索结果留在独立窗口里。
+
+| 按键 | 命令 | 候选来自哪里 |
+|-----+-----+-----|
+| C-s | consult-line | 当前缓冲区各行 |
+| C-x b | consult-buffer | 缓冲区、最近文件、书签等 |
+| C-c r | consult-ripgrep | 外部 rg 检索目录 |
+| M-g i | consult-imenu | 主模式建立的符号索引 |
+| C-. | embark-act | 当前目标的可用操作 |
+| C-; | embark-dwim | 直接执行推断出的默认动作 |
+
+练习：打开本篇，按 C-s 输入 Vertico，移动候选观察预览。执行 M-x consult-line 后也可在候选列表中按 C-.，从菜单选择 collect 或通过命令名调用 embark-collect。用 C-g 取消未完成的选择。C-x b 在原生 Emacs 中是 switch-to-buffer，本配置扩大了候选来源。
+
+文件路径有单独的类别设置，优先尝试 partial-completion 和 basic。若搜索文件与搜索命令表现不同，用 C-h v 查看 completion-category-overrides。全文搜索无结果时用 M-: 检查 =(executable-find "rg")= 和搜索起点，注意 Git 忽略规则。
+
+* 正文补全的候选是哪里来的
+CAPF 是 completion-at-point-functions 的简称。每个函数可返回起点、终点、候选集合以及附加属性。Emacs 按顺序询问函数；默认不会把所有结果无条件合并。局部钩子中的 t 表示在那里继续调用全局函数。
+
+| 组件 | 职责 | 如何检查 |
+|-----+-----+-----|
+| 主模式或 Eglot | 生成语言符号 | C-h v completion-at-point-functions |
+| Cape | 文件路径和已出现的单词 | M-x cape-file 或 cape-dabbrev |
+| Corfu | 自动弹窗、移动与插入 | M-x completion-at-point 手动触发 |
+| corfu-popupinfo | 当前候选的附加文档 | M-x corfu-popupinfo-mode |
+| Tempel | 展开带占位符的结构 | M-+ 补全，M-* 选择模板 |
+
+在临时 .el 文件输入 message 的前缀 mess，执行 M-x completion-at-point。即使没有外部语言服务器，Emacs Lisp 也能提供候选。再输入 req，按 M-+，选择 [[file:../templates][模板]] 中的 req，填入库名。模板由快捷键单独触发。Corfu 能展示的文档取决于候选来源是否提供文档信息。
+
+若手动有结果而自动弹窗不出现，检查当前 corfu-mode 和 corfu-auto。若手动也没有结果，先查当前主模式、CAPF 和服务器连接。参阅 [[https://github.com/minad/corfu][Corfu]] 与 [[https://github.com/minad/consult][Consult]]。
