@@ -40,11 +40,18 @@
        ("W" . flymake-mode-line-warning-counter)
        ("I" . flymake-mode-line-note-counter)) "")))
 
+(defface my-modeline-progress
+  '((t :inherit mode-line-emphasis))
+  "当前缓冲区的阅读进度。"
+  :group 'mode-line-faces)
+
 (doom-modeline-def-segment my-position
   (let ((percent (/ (* 100 (- (point) (point-min)))
                     (max 1 (- (point-max) (point-min))))))
     (if (< (window-width) 80) "  %l:%c "
-      (format "  Ln %%l, Col %%c  %d%%%% " percent))))
+      (concat "  Ln %l, Col %c  "
+              (propertize (format " %d%%%% " percent)
+                          'face (doom-modeline-face 'my-modeline-progress))))))
 
 (doom-modeline-def-modeline 'main
   '(bar my-project vcs buffer-info-simple remote-host matches selection-info)
@@ -65,6 +72,14 @@
 (add-hook 'after-change-major-mode-hook #'my-modeline-hide-dashboard 90)
 
 (when (custom-theme-enabled-p 'tokyo-night)
+  ;; 基础 face 优先于各段颜色，避免它提前继承 mode-line 的前景色。
+  (set-face-attribute 'doom-modeline nil :inherit nil)
+  (set-face-attribute 'doom-modeline-project-name nil
+                      :foreground "#16161e" :background "#7aa2f7" :weight 'bold)
+  (set-face-attribute 'doom-modeline-buffer-major-mode nil
+                      :foreground "#bb9af7" :weight 'bold)
+  (set-face-attribute 'my-modeline-progress nil
+                      :foreground "#7dcfff" :background "#292e42" :weight 'bold)
   (set-face-attribute 'doom-modeline-bar nil :background "#7aa2f7")
   (dolist (face '(doom-modeline-vcs-default doom-modeline-lsp-success))
     (set-face-attribute face nil :foreground "#9ece6a")))
