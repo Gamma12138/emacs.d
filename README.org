@@ -3,6 +3,18 @@
 
 面向启用 Tree-sitter 的 Emacs 31.1，默认使用 Tokyo Night 深色主题。图形界面的 Dashboard 使用 Emacs 自带的桌面图标。项目管理、语言服务、诊断、文件管理和终端都使用 Emacs 内置功能。
 
+* 教程与插件索引
+
+初次使用建议从第一篇顺读。想查定义跳转或语言服务故障，直接读第四篇；想知道补全候选从哪里来，读第三篇；准备更换插件，读第七篇。
+
+1. [[file:docs/01-basics.org][Emacs 基础概念与操作]]  Buffer、Window、Mark、Hook、which-key
+2. [[file:docs/02-interface.org][界面、文件与项目管理]]  Dashboard、Dired、Speedbar、project.el、Eshell
+3. [[file:docs/03-completion.org][补全、搜索与交互体系]]  Vertico、Orderless、Consult、Embark、Corfu、Cape、Tempel
+4. [[file:docs/04-development.org][编程环境与开发工具]]  Tree-sitter、Eglot、Flymake、Xref、SLY、Magit、Dape
+5. [[file:docs/05-org.org][Org 写作与任务管理]]  Capture、Agenda、Babel、导出
+6. [[file:docs/06-configuration.org][Emacs Lisp 与配置入门]]  IELM、package.el、use-package、ERT
+7. [[file:docs/07-comparison.org][插件对比与现代 Emacs 生态演进]]  lsp-mode、lsp-bridge、Company、Helm、Ivy、Projectile 等
+
 * 启动
 
 将仓库放在 =~/.config/emacs/= 后运行 =emacs= 或 =emacs -nw= 启动。若已有传统配置，可在仓库根目录执行 =emacs --init-directory="$PWD"= 显式指定路径。

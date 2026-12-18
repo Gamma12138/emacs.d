@@ -1,3 +1,16 @@
+#+title: 编程环境与开发工具
+#+language: zh-CN
+#+options: toc:nil
+
+[[file:../README.org][返回首页]] · [[file:03-completion.org][上一篇]] · [[file:05-org.org][下一篇]]
+
+目录
+- [[*从代码到编辑器反馈][从代码到编辑器反馈]]
+- [[*检查本机条件][检查本机条件]]
+- [[*练习一次导航与诊断][练习一次导航与诊断]]
+- [[*Lisp 的两种交互环境][Lisp 的两种交互环境]]
+- [[*Git 与调试][Git 与调试]]
+
 * 从代码到编辑器反馈
 #+begin_example
 文件 → 主模式 → Tree-sitter 语法库 → 语法树、着色和结构导航
@@ -11,12 +24,12 @@
 两条编辑路径可以单独工作。传统模式常用语法表和正则规则，Tree-sitter 增量更新语法树。两者都不负责安装编译器。LSP 是语言服务协议，DAP 是调试协议，装好一个服务器通常不会附带另一种服务。
 
 * 检查本机条件
-| 文件 | 主模式 | 语法库 | 语言服务器 | 调试适配器示例 |
-|-----+-----+-----+-----+-----|
-| .rs | rust-ts-mode | rust | rust-analyzer | lldb-dap |
-| .go | go-ts-mode | go | gopls | dlv dap |
-| .c | c-ts-mode | c | clangd | lldb-dap |
-| .zig | zig-mode | 本配置不用 ts 模式 | zls | lldb-dap |
+| 文件 | 主模式       | 语法库             | 语言服务器    | 调试适配器示例 |
+|------+--------------+--------------------+---------------+----------------|
+| .rs  | rust-ts-mode | rust               | rust-analyzer | lldb-dap       |
+| .go  | go-ts-mode   | go                 | gopls         | dlv dap        |
+| .c   | c-ts-mode    | c                  | clangd        | lldb-dap       |
+| .zig | zig-mode     | 本配置不用 ts 模式 | zls           | lldb-dap       |
 
 打开有构建配置的本地项目文件。按 C-h m 确认模式，用 M-: 分别执行以下表达式，以 C 为例。
 #+begin_src emacs-lisp
@@ -30,16 +43,16 @@
 
 * 练习一次导航与诊断
 在自己的练习项目中选取一个函数调用。
-| 按键或命令 | 用途 |
-|-----+-----|
-| M-. / M-, | xref-find-definitions 跳转，xref-go-back 返回 |
-| M-? | xref-find-references 查引用 |
-| M-x eldoc-doc-buffer | 在独立缓冲区阅读说明 |
-| C-c ! | flymake-show-buffer-diagnostics 列出问题 |
-| M-g n / M-g p | flymake-goto-next-error / flymake-goto-prev-error |
-| C-c l r | eglot-rename 跨引用重命名 |
-| C-c l a | eglot-code-actions 请求代码操作 |
-| C-c l f | eglot-format-buffer 请求格式化 |
+| 按键或命令           | 用途                                              |
+|----------------------+---------------------------------------------------|
+| M-. / M-,            | xref-find-definitions 跳转，xref-go-back 返回     |
+| M-?                  | xref-find-references 查引用                       |
+| M-x eldoc-doc-buffer | 在独立缓冲区阅读说明                              |
+| C-c !                | flymake-show-buffer-diagnostics 列出问题          |
+| M-g n / M-g p        | flymake-goto-next-error / flymake-goto-prev-error |
+| C-c l r              | eglot-rename 跨引用重命名                         |
+| C-c l a              | eglot-code-actions 请求代码操作                   |
+| C-c l f              | eglot-format-buffer 请求格式化                    |
 
 先跳转再返回，临时拼错一个变量名，等待诊断，按 C-c ! 检查位置，再撤销。服务器可能在保存后才检查。重命名可能修改多个文件，操作前后用 Magit 核对。服务器不支持某个请求时，其他请求仍可能可用。
 
@@ -58,3 +71,5 @@ diff-hl 在边栏标出相对版本库的行变化。C-x g 打开 magit-status�
 调试前生成含调试信息的程序并安装适配器。以 Go 为例，先确认 dlv 可用，在可执行包中执行 M-x dape-breakpoint-toggle，再按 C-c d 选择对应的 Go 配置，核对工作目录后启动。暂停后用 dape-next 单步、dape-continue 继续。没有命中断点时核实运行目标、源文件和编译优化。
 
 参考 [[https://www.gnu.org/software/emacs/manual/html_node/eglot/][Eglot 手册]]、[[https://github.com/svaante/dape][Dape 配置示例]] 和 [[https://magit.vc/manual/magit/][Magit 手册]]。
+
+[[file:../README.org][返回首页]] · [[file:03-completion.org][上一篇]] · [[file:05-org.org][下一篇]]

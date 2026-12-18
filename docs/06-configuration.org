@@ -1,3 +1,16 @@
+#+title: Emacs Lisp 与配置入门
+#+language: zh-CN
+#+options: toc:nil
+
+[[file:../README.org][返回首页]] · [[file:05-org.org][上一篇]] · [[file:07-comparison.org][下一篇]]
+
+目录
+- [[*在 IELM 里读懂一段配置][在 IELM 里读懂一段配置]]
+- [[*一次启动的顺序][一次启动的顺序]]
+- [[*把声明翻译成人话][把声明翻译成人话]]
+- [[*尝试自己的命令][尝试自己的命令]]
+- [[*出错时逐层定位][出错时逐层定位]]
+
 * 在 IELM 里读懂一段配置
 按 C-c i 打开 IELM，逐条输入下面的表达式。S-expression 可以是数字、符号或列表。普通函数调用将首项作为函数，其余表达式先求值。引号阻止求值，let 和 defun 等特殊形式有自己的求值规则。
 #+begin_src emacs-lisp
@@ -24,16 +37,16 @@ defun 在当前 Emacs 会话中定义函数。要让它能从 M-x 调用，需�
 #+end_src
 字符串表示键序列，点对另一端是命令。package.el 管理包的安装和激活，use-package 描述加载条件及配置，本仓库集中维护 my-packages。
 
-| 关键字 | 时机和作用 |
-|-----+-----|
-| :init | 处理声明时先运行，适合提前设变量 |
-| :config | 库加载成功后运行，可调用库里的函数 |
-| :custom | 通过用户选项系统配置变量 |
-| :commands | 声明按命令自动加载 |
-| :bind | 绑定按键，可触发延迟加载 |
-| :hook | 在模式等钩子上登记函数 |
-| :after | 指定依赖功能加载后的顺序，不负责安装 |
-| :defer / :demand | 推迟加载或明确要求加载 |
+| 关键字           | 时机和作用                           |
+|------------------+--------------------------------------|
+| :init            | 处理声明时先运行，适合提前设变量     |
+| :config          | 库加载成功后运行，可调用库里的函数   |
+| :custom          | 通过用户选项系统配置变量             |
+| :commands        | 声明按命令自动加载                   |
+| :bind            | 绑定按键，可触发延迟加载             |
+| :hook            | 在模式等钩子上登记函数               |
+| :after           | 指定依赖功能加载后的顺序，不负责安装 |
+| :defer / :demand | 推迟加载或明确要求加载               |
 
 对照 [[file:../lisp/setup-completion.el][补全模块]]，先找到 corfu 的全局启用位置，再看 corfu-popupinfo 为什么写 :after。用 M-: 执行 =(featurep 'corfu)= 检查库是否已加载，=(locate-library "corfu")= 则检查能否找到库。
 
@@ -56,3 +69,5 @@ defun 在当前 Emacs 会话中定义函数。要让它能从 M-x 调用，需�
 emacs -Q --batch -l early-init.el -l init.el -l test/smoke.el -f ert-run-tests-batch-and-exit
 #+end_src
 参考 [[https://www.gnu.org/software/emacs/manual/html_node/elisp/][Elisp 手册]]、[[https://www.gnu.org/software/emacs/manual/html_node/use-package/][use-package 手册]]。
+
+[[file:../README.org][返回首页]] · [[file:05-org.org][上一篇]] · [[file:07-comparison.org][下一篇]]

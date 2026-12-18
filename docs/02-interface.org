@@ -1,27 +1,38 @@
+#+title: 界面、文件与项目管理
+#+language: zh-CN
+#+options: toc:nil
+
+[[file:../README.org][返回首页]] · [[file:01-basics.org][上一篇]] · [[file:03-completion.org][下一篇]]
+
+目录
+- [[*从启动页读懂配置][从启动页读懂配置]]
+- [[*目录、项目与文件树][目录、项目与文件树]]
+- [[*一次项目浏览练习][一次项目浏览练习]]
+
 * 从启动页读懂配置
 不带文件参数启动时，Dashboard 聚合最近文件、项目和书签。recentf 记录文件路径，project.el 记住已访问的项目，书签可用 C-x r m 主动命名并用 C-x r b 返回。savehist 保存小缓冲区的输入历史，在同类提示中按 M-p 回看。它们都不能恢复未保存的正文。
 
-| 层次 | 组件 | 调整入口 |
-|-----+-----+-----|
-| 配色 | Tokyo Night 主题 | M-x load-theme，切换前可用 disable-theme |
-| 字形 | Maple Mono NF CN 用户字体 | M-x describe-char 查看光标下实际字体 |
-| 图标 | nerd-icons 字形与 Dashboard 桌面图片 | 前者依赖字体，后者读取 Emacs 自带 PNG |
-| 状态 | doom-modeline | M-x doom-modeline-mode 切换 |
-| 行号 | 内置 display-line-numbers-mode | 当前缓冲区临时切换 |
+| 层次 | 组件                                 | 调整入口                                 |
+|------+--------------------------------------+------------------------------------------|
+| 配色 | Tokyo Night 主题                     | M-x load-theme，切换前可用 disable-theme |
+| 字形 | Maple Mono NF CN 用户字体            | M-x describe-char 查看光标下实际字体     |
+| 图标 | nerd-icons 字形与 Dashboard 桌面图片 | 前者依赖字体，后者读取 Emacs 自带 PNG    |
+| 状态 | doom-modeline                        | M-x doom-modeline-mode 切换              |
+| 行号 | 内置 display-line-numbers-mode       | 当前缓冲区临时切换                       |
 
 终端模拟器决定终端字体。当前图标开关还会检查 Symbols Nerd Font Mono，安装 Maple Mono 后若仍无状态栏图标，检查该字体和图形会话。见 [[file:../lisp/setup-ui.el][界面]] 和 [[file:../lisp/setup-fonts.el][字体]]。
 
 * 目录、项目与文件树
 Dired 把目录显示为可以操作的缓冲区，Speedbar 在图形界面提供树形导航。project.el 为项目级命令确定根目录，Git 仓库通常通过版本控制后端识别。三者可以查看同一批文件，但当前目录和项目根目录可能不同。
 
-| 入口 | 命令 | 使用场景 |
-|-----+-----+-----|
-| C-x d | dired | 查看指定目录 |
-| C-c s | speedbar | 浏览层级与文件 |
+| 入口    | 命令                   | 使用场景             |
+|---------+------------------------+----------------------|
+| C-x d   | dired                  | 查看指定目录         |
+| C-c s   | speedbar               | 浏览层级与文件       |
 | C-x p p | project-switch-project | 选择已知项目或新目录 |
-| C-x p f | project-find-file | 按相对路径找文件 |
-| C-x p g | project-find-regexp | 在项目内查正文 |
-| C-c e | eshell | 打开内置命令行 |
+| C-x p f | project-find-file      | 按相对路径找文件     |
+| C-x p g | project-find-regexp    | 在项目内查正文       |
+| C-c e   | eshell                 | 打开内置命令行       |
 
 在 Dired 中用 RET 进入，^ 返回父目录，g 刷新，m 标记，u 取消标记，U 清空标记。大写 C 复制、R 重命名或移动。小写 d 只标记删除，x 才执行，练习时用 u 取消。两个窗口各显示一个目录时，复制目标默认建议另一个目录。当前配置进入子目录时会收起原目录缓冲区。
 
@@ -35,3 +46,5 @@ Dired 把目录显示为可以操作的缓冲区，Speedbar 在图形界面提�
 Eshell 用 Lisp 实现命令解释器，能混合外部命令和 Lisp 求值。它不自动采用 zsh 的别名和启动脚本。需要完整终端控制的交互程序可在系统终端运行。C-c e 可能复用已有 Eshell，先用 pwd 核对目录。
 
 找不到项目时先确认文件位于仓库内，再用 M-x project-remember-project 添加已知项目。最近文件失效可用 M-x recentf-cleanup 清理记录。见 [[file:../lisp/setup-core.el][文件与项目设置]]。
+
+[[file:../README.org][返回首页]] · [[file:01-basics.org][上一篇]] · [[file:03-completion.org][下一篇]]
