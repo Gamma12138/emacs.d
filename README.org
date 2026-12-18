@@ -41,6 +41,8 @@
 
 * 常用操作
 
+每个窗口顶部的 Tab Line 按打开顺序显示缓冲区，隐藏 Dashboard 和内部缓冲区。用 =C-c [= 和 =C-c ]= 循环切换，也可点击标签。点击 × 或未保存标记 ● 会收起标签，缓冲区仍可用 =C-x b= 找回。用 =C-x k= 关闭缓冲区。
+
 | 按键                        | 操作                                   |
 |-----------------------------+----------------------------------------|
 | C-x p p / C-x p f           | 切换项目 / 查找项目文件                |
@@ -79,6 +81,7 @@
 | [[file:lisp/setup-packages.el][setup-packages.el]]   | 软件源、依赖清单、安装命令                 |
 | [[file:lisp/setup-core.el][setup-core.el]]       | 历史、备份、项目、目录、终端和按键提示     |
 | [[file:lisp/setup-ui.el][setup-ui.el]]         | 主题、状态栏、图标和启动页                 |
+| [[file:lisp/setup-tabs.el][setup-tabs.el]]       | 窗口标签、文件图标和切换键                 |
 | [[file:lisp/setup-fonts.el][setup-fonts.el]]      | 图形窗口的中英文等宽字体                   |
 | [[file:lisp/setup-completion.el][setup-completion.el]] | 小缓冲区、正文补全和仓库根目录的 templates |
 | [[file:lisp/setup-dev.el][setup-dev.el]]        | 语法库、语言服务、调试与 Git 差异标记      |

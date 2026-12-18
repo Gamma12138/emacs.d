@@ -13,6 +13,7 @@
 (require 'setup-core)
 (require 'setup-ui)
 (require 'setup-fonts)
+(require 'setup-tabs)
 (require 'setup-completion)
 (require 'setup-dev)
 (require 'setup-lisp)
