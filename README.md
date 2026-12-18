@@ -9,6 +9,7 @@
 首次交互启动会通过 package.el 从 GNU ELPA、NonGNU ELPA 和 MELPA 安装扩展。网络中断或新增依赖后，执行 `M-x my-install-packages` 并重启。升级可用 `M-x list-packages`，按 `U` 标记升级，再按 `x` 确认。
 
 - 执行 `M-x my-install-grammars` 安装缺失的 Rust、Go、C 语法库，需要 Git、C/C++ 编译器和 GitHub 网络访问。重开源文件生效。
+- 图形界面优先使用 [Maple Mono NF CN](https://github.com/subframe7536/maple-font/releases)。安装 `MapleMono-NF-CN.zip` 中的字体并重启 Emacs 即可。终端字体由终端模拟器控制。
 - 图形界面可执行 `M-x nerd-icons-install-fonts` 安装图标字体并重启。终端默认使用文字。
 - 全文检索需要 ripgrep。可用 `M-: (executable-find "rg")` 检查 Emacs 的搜索路径。
 
@@ -49,6 +50,7 @@
 | setup-packages.el | 软件源、依赖清单、安装命令 |
 | setup-core.el | 历史、备份、项目、目录、终端和按键提示 |
 | setup-ui.el | 主题、状态栏、图标和启动页 |
+| setup-fonts.el | 图形窗口的中英文等宽字体 |
 | setup-completion.el | 小缓冲区、正文补全和仓库根目录的 templates |
 | setup-dev.el | 语法库、语言服务、调试与 Git 差异标记 |
 | setup-lisp.el | Paredit、彩色括号、IELM 和 SLY |
