@@ -51,10 +51,13 @@
 | C-c !                | flymake-show-buffer-diagnostics 列出问题          |
 | M-g n / M-g p        | flymake-goto-next-error / flymake-goto-prev-error |
 | C-c l r              | eglot-rename 跨引用重命名                         |
+| C-c l h              | 切换当前缓冲区的内联提示                          |
 | C-c l a              | eglot-code-actions 请求代码操作                   |
 | C-c l f              | eglot-format-buffer 请求格式化                    |
 
 先跳转再返回，临时拼错一个变量名，等待诊断，按 C-c ! 检查位置，再撤销。服务器可能在保存后才检查。重命名可能修改多个文件，操作前后用 Magit 核对。服务器不支持某个请求时，其他请求仍可能可用。
+
+连接支持 Inlay Hints 的语言服务器后，Eglot 自动在代码旁显示提示，不会写入源文件。用 =C-c l h= 切换 =eglot-inlay-hints-mode= 。Go 启用短变量声明类型、range 变量类型和调用参数名。其他语言由服务器决定提示内容。若没有提示，先查当前缓冲区是否由 Eglot 管理，再确认服务器是否提供 inlayHintProvider。
 
 * Lisp 的两种交互环境
 在临时 .el 文件输入下列表达式，将光标放在最后一个右括号之后，按 C-x C-e 应得到 42。C-c i 打开内置 IELM，可直接输入表达式并回车。
