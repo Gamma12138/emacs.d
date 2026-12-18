@@ -53,9 +53,21 @@
               (propertize (format " %d%%%% " percent)
                           'face (doom-modeline-face 'my-modeline-progress))))))
 
+(doom-modeline-def-segment my-server
+  "显示实际连接的 Eglot 服务器，保留旁边 LSP 图标的操作菜单。"
+  (let ((server (and (featurep 'eglot) (eglot-managed-p)
+                     (eglot-current-server))))
+    (cond
+     ((and server (jsonrpc-running-p server))
+      (propertize (concat " " (eglot--server-name server) " ")
+                  'face (doom-modeline-face 'doom-modeline-lsp-success)))
+     ((and buffer-file-name
+           (memq major-mode '(go-ts-mode zig-mode rust-ts-mode c-ts-mode)))
+      (propertize " LSP 未连接 " 'face (doom-modeline-face 'shadow))))))
+
 (doom-modeline-def-modeline 'main
   '(bar my-project vcs buffer-info-simple remote-host matches selection-info)
-  '(my-diagnostics lsp input-method buffer-encoding major-mode my-position))
+  '(my-diagnostics lsp my-server input-method buffer-encoding major-mode my-position))
 (doom-modeline-def-modeline 'my-org
   '(bar buffer-info-simple matches selection-info)
   '(word-count input-method buffer-encoding major-mode my-position))
