@@ -100,6 +100,7 @@ use-package 是声明方式，常与不同管理器配合。leaf.el 也提供声
 | Magit 和 diff-hl     | 内置 VC 覆盖多版本系统，git-gutter 提供行变化提示；边栏插件不能单独代替提交界面                  |
 | SLY                  | SLIME 使用另一套交互环境；可共用 SBCL，留意 REPL、后端和按键差异                                 |
 | Paredit              | Smartparens 可按模式设配对规则，Lispy 重视结构快捷操作，Puni 提供结构编辑；避免多套自动配对      |
+| 内置 pixel-scroll-precision-mode | ultra-scroll 在内置像素滚动之上进一步优化高刷触控板与大图滚动；good-scroll 面向旧版本补帧 |
 | doom-modeline        | 内置 mode-line-format 可手写，Powerline 擅长分段外观；检查字体和窄窗口                           |
 | Tokyo Night          | 内置 Modus 提供多种对比度和色觉适配方案，Doom Themes 提供多套调色板                              |
 | nerd-icons           | all-the-icons 使用不同字体和图标名，迁移要同时更换调用方和字体                                   |

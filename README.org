@@ -87,7 +87,7 @@ Ghostel 需要支持动态模块的 Emacs。首次开启终端时按提示下载
 | [[file:lisp/setup-packages.el][setup-packages.el]]   | 软件源、依赖清单、安装命令                 |
 | [[file:lisp/setup-core.el][setup-core.el]]       | 历史、备份、项目、目录和按键提示           |
 | [[file:lisp/setup-modeline.el][setup-modeline.el]]   | 项目、诊断、光标位置与各模式的状态栏       |
-| [[file:lisp/setup-ui.el][setup-ui.el]]         | 主题、状态栏、图标和启动页                 |
+| [[file:lisp/setup-ui.el][setup-ui.el]]         | 主题、平滑滚动、状态栏、图标和启动页       |
 | [[file:lisp/setup-terminal.el][setup-terminal.el]]   | Eshell、Ghostel 和项目终端                 |
 | [[file:lisp/setup-tree.el][setup-tree.el]]       | Treemacs 项目树、图标和文件定位            |
 | [[file:lisp/setup-tabs.el][setup-tabs.el]]       | 窗口标签、文件图标和切换键                 |

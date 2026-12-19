@@ -18,10 +18,13 @@
 | 配色 | Tokyo Night 主题                     | M-x load-theme，切换前可用 disable-theme |
 | 字形 | Maple Mono NF CN 用户字体            | M-x describe-char 查看光标下实际字体     |
 | 图标 | nerd-icons 字形与 Dashboard 桌面图片 | 前者依赖字体，后者读取 Emacs 自带 PNG    |
+| 滚动 | 内置 pixel-scroll-precision-mode     | M-x pixel-scroll-precision-mode 切换     |
 | 状态 | doom-modeline                        | M-x doom-modeline-mode 切换              |
 | 行号 | 内置 display-line-numbers-mode       | 当前缓冲区临时切换                       |
 
-终端模拟器决定终端字体。当前图标开关还会检查 Symbols Nerd Font Mono，安装 Maple Mono 后若仍无状态栏图标，检查该字体和图形会话。见 [[file:../lisp/setup-ui.el][界面]] 和 [[file:../lisp/setup-fonts.el][字体]]。
+终端模拟器决定终端字体。当前图标开关还会检查 Symbols Nerd Font Mono，安装 Maple Mono 后若仍无状态栏图标，检查该字体和图形会话。
+
+键盘逐行移动默认按行滚动，不在光标越过窗口边界时整屏居中跳动。图形界面（包括 emacsclient 新建窗口）自动启用像素级平滑滚动，触控板按像素跟手移动，鼠标滚轮及 =PgUp= / =PgDn= / =C-v= / =M-v= 平滑过渡，同时保留 Ghostel 终端缓冲区自己的翻页按键。终端模式（=-nw=）沿用逐行和整页滚动。见 [[file:../lisp/setup-ui.el][界面]] 和 [[file:../lisp/setup-fonts.el][字体]]。
 
 ** 同一个窗口中的多个文件
 依次打开两个文件，按 =C-c [= 切到上一个标签，按 =C-c ]= 切到下一个。修改文件时 × 变为 ●。点击这个位置只会收起标签，未保存内容仍在内存中。用 C-x b 找回，再用 C-x C-s 保存。内置 Tab Line 记录各窗口的缓冲区历史，Tab Bar 则用于切换整套窗口布局。见 [[file:../lisp/setup-tabs.el][标签配置]]。
