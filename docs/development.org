@@ -29,7 +29,8 @@
 
 - 钩子 ~my-eglot-maybe-start~ 仅在满足以下条件时调用 ~eglot-ensure~ ：
  1. 当前缓冲区关联本地文件（排除 TRAMP 远程文件）。
- 2. ~executable-find~ 找到对应语言服务器（Rust 额外执行 ~rust-analyzer --version~ ，避免仅有 ~rustup~ 代理壳而未装组件时误启动）。
+ 2. ~executable-find~ 找到对应语言服务器（Rust 额外校验 ~rust-analyzer --version~ 并按路径缓存结果，避免 ~rustup~ 代理壳误启动及重复开销）。
+- 已开启 ~eglot-autoshutdown t~ （关闭项目最后一个缓冲区后自动回收服务器进程）与 ~eglot-sync-connect nil~ （异步连接不阻塞 UI）。
 - 安装新服务器后，可在缓冲区手动执行 ~M-x eglot~ ；协议排错使用 ~M-x eglot-events-buffer~ 。
 - ~eglot-workspace-configuration~ 为 ~gopls~ 预设了：
  - ~:semanticTokens t~
@@ -41,20 +42,20 @@
 Eglot 自动对接 Emacs 内置基础设施：
 
 - *Xref（定义/引用）* ：由 [[file:../lisp/setup-completion.el][setup-completion.el]] 将 ~xref-show-xrefs-function~ 与 ~xref-show-definitions-function~ 交给 ~consult-xref~ 预览展示。
-- *Eldoc* ：全局启用 ~global-eldoc-mode~ ，需要完整文档时调用 ~M-x eldoc-doc-buffer~ 。
+- *Eldoc* ：使用 Emacs 31 默认启用的 ~global-eldoc-mode~ ，需要完整文档时调用 ~M-x eldoc-doc-buffer~ 。
 - *Flymake* ：承载 LSP 诊断，状态栏 ~my-diagnostics~ 分段实时显示非零计数。
 - *CAPF* ：为 Corfu 提供语义补全候选。
 
 | 按键                  | 命令                                                    | 作用                       |
 |-----------------------+---------------------------------------------------------+----------------------------|
-| =M-.= / =M-,=         | ~xref-find-definitions~ / ~xref-go-back~                | 跳转定义 / 返回上一位置    |
-| =M-?=                 | ~xref-find-references~                                  | 查找全部引用               |
-| =C-c !=               | ~flymake-show-buffer-diagnostics~                       | 列出当前缓冲区诊断         |
-| =M-g n= / =M-g p=     | ~flymake-goto-next-error~ / ~flymake-goto-prev-error~   | 跳转到下 / 上一个问题      |
-| =C-c l r=             | ~eglot-rename~                                          | 跨项目重命名符号           |
-| =C-c l a=             | ~eglot-code-actions~                                    | 触发 LSP 代码修复/重构动作 |
-| =C-c l f=             | ~eglot-format-buffer~                                   | 使用语言服务器格式化缓冲区 |
-| =C-c l h= / =C-c l s= | ~eglot-inlay-hints-mode~ / ~eglot-semantic-tokens-mode~ | 切换内联提示 / 语义高亮    |
+| ~M-.~ / ~M-,~         | ~xref-find-definitions~ / ~xref-go-back~                | 跳转定义 / 返回上一位置    |
+| ~M-?~                 | ~xref-find-references~                                  | 查找全部引用               |
+| ~C-c !~               | ~flymake-show-buffer-diagnostics~                       | 列出当前缓冲区诊断         |
+| ~M-g n~ / ~M-g p~     | ~flymake-goto-next-error~ / ~flymake-goto-prev-error~   | 跳转到下 / 上一个问题      |
+| ~C-c l r~             | ~eglot-rename~                                          | 跨项目重命名符号           |
+| ~C-c l a~             | ~eglot-code-actions~                                    | 触发 LSP 代码修复/重构动作 |
+| ~C-c l f~             | ~eglot-format-buffer~                                   | 使用语言服务器格式化缓冲区 |
+| ~C-c l h~ / ~C-c l s~ | ~eglot-inlay-hints-mode~ / ~eglot-semantic-tokens-mode~ | 切换内联提示 / 语义高亮    |
 
 * Lisp 开发环境
 
@@ -69,7 +70,7 @@ Eglot 自动对接 Emacs 内置基础设施：
 ** 版本控制（Magit + ~diff-hl~ ）
 
 - =C-x g= 打开 ~magit-status~ 。
-- 全局启用 ~global-diff-hl-mode~ ，在左侧边栏标出行级增删改；终端模式（非图形界面）自动开启 ~diff-hl-margin-mode~ 。
+- 全局启用 ~global-diff-hl-mode~ ，在左侧边栏标出行级增删改；通过 ~my-diff-hl-sync-frame~ 按帧类型在纯终端会话自动开启 ~diff-hl-margin-mode~ ，兼容 ~daemon~ / ~emacsclient~ 。
 - 已挂载 ~magit-post-refresh~ → ~diff-hl-magit-post-refresh~ ，在 Magit 提交或暂存后边栏标记自动同步。
 
 ** 调试（Dape）

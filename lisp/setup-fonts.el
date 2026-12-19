@@ -1,7 +1,7 @@
 ;;; setup-fonts.el --- 图形界面字体 -*- lexical-binding: t; -*-
 
 (defun my-setup-fonts (frame)
-  "在图形 FRAME 中使用 Maple Mono NF CN，缺少字体时保留系统默认值。"
+  "Configure Maple Mono NF CN on graphical FRAME when installed."
   (when (display-graphic-p frame)
     (with-selected-frame frame
       (let ((family "Maple Mono NF CN"))

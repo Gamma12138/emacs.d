@@ -1,6 +1,9 @@
 ;;; setup-terminal.el --- Eshell 与按项目复用的 Ghostel -*- lexical-binding: t; -*-
 
-(require 'project)
+(defvar eshell-visual-commands)
+(defvar project-find-functions)
+(declare-function project-current "project" (&optional maybe-prompt directory))
+(declare-function project-root "project" (project))
 
 (use-package eshell :bind ("C-c e" . eshell))
 
@@ -13,8 +16,9 @@
   (ghostel-eshell-visual-command-mode 1))
 
 (defun my-terminal-setup ()
-  "让终端程序使用完整的缓冲区宽度。"
-  (setq-local tab-line-exclude t)
+  "Configure terminal buffers to use the full window width cleanly."
+  (setq-local tab-line-exclude t
+              global-hl-line-mode nil)
   (tab-line-mode -1)
   (display-line-numbers-mode -1)
   (hl-line-mode -1))
@@ -27,7 +31,7 @@
         ghostel-project-buffer-scope 'identity))
 
 (defun my-terminal-root ()
-  "优先使用终端创建时的项目，避免 cd 后丢失会话。"
+  "Return the project root for the current terminal or buffer."
   (or (and (derived-mode-p 'ghostel-mode)
            (alist-get 'project-root ghostel-identity))
       (when-let* ((project (project-current))) (project-root project))
@@ -36,8 +40,9 @@
       default-directory))
 
 (defun my-project-terminal (&optional fresh)
-  "在底部打开项目终端。FRESH 非空时新建独立会话。"
+  "Open a bottom project terminal, creating a new session when FRESH is non-nil."
   (interactive "P")
+  (require 'project)
   (require 'ghostel-project)
   (let* ((root (file-name-as-directory (expand-file-name (my-terminal-root))))
          (default-directory root)
@@ -50,12 +55,12 @@
     (ghostel-project fresh)))
 
 (defun my-new-terminal ()
-  "为当前项目新建终端。"
+  "Open a new Ghostel terminal for the current project."
   (interactive)
   (my-project-terminal t))
 
 (defun my-toggle-terminal ()
-  "切换本项目底部终端的可见性，隐藏时保留 Shell 进程。"
+  "Toggle visibility of the bottom Ghostel window for the current project."
   (interactive)
   (let* ((root (my-terminal-root))
          (window (seq-find

@@ -3,10 +3,10 @@
 (require 'setup-ui)
 
 (defun my-tab-format (tab tabs)
-  "在原生标签上插入文件图标，沿用 TAB 的背景和鼠标操作。"
+  "Insert file icons into native TAB labels while keeping default mouse actions."
   (let* ((label (tab-line-tab-name-format-default tab tabs))
          (file (and (bufferp tab) (buffer-local-value 'buffer-file-name tab)))
-         (icon (when (and file (display-graphic-p) my-icons-p (featurep 'nerd-icons))
+         (icon (when (and file (my-icons-p) (featurep 'nerd-icons))
                  (nerd-icons-icon-for-file (file-name-nondirectory file))))
          (prefix (if icon (concat " " icon " ") (copy-sequence " "))))
     ;; 直接在标签文字上叠加图标字体，避免 display 替换串露出底色。
@@ -17,7 +17,7 @@
     (concat prefix label)))
 
 (defun my-tab-name (buffer &optional _buffers)
-  "在 BUFFER 名称与关闭按钮之间留出间距。"
+  "Add spacing between BUFFER name and the close button."
   (concat (buffer-name buffer) " "))
 
 (use-package tab-line
@@ -26,7 +26,7 @@
               ("C-c [" . tab-line-switch-to-prev-tab)
               ("C-c ]" . tab-line-switch-to-next-tab))
   :config
-  (when my-icons-p (require 'nerd-icons nil t))
+  (when (my-icons-p) (require 'nerd-icons nil t))
   ;; 同时过滤标签栏本身和窗口历史中的内部缓冲区。
   (setq tab-line-exclude-buffers '(or "^[ *]" (derived-mode dashboard-mode))
         tab-line-tabs-window-buffers-filter-function #'tab-line-tabs-non-excluded
@@ -37,10 +37,11 @@
   ;; 复用原生关闭按钮的鼠标映射，修改过的文件用圆点标识。
   (setq tab-line-close-button
         (propertize "× " 'keymap tab-line-tab-close-map
-                    'mouse-face 'tab-line-close-highlight 'help-echo "关闭标签")
+                    'mouse-face 'tab-line-close-highlight 'help-echo "Close tab")
         tab-line-close-modified-button
         (propertize "● " 'keymap tab-line-tab-close-map 'face 'warning
-                    'mouse-face 'tab-line-close-highlight 'help-echo "尚未保存，关闭标签"))
+                    'mouse-face 'tab-line-close-highlight
+                    'help-echo "Unsaved changes; close tab"))
   (when (custom-theme-enabled-p 'tokyo-night)
     (set-face-attribute 'tab-line-tab-current nil :foreground "#7aa2f7"
                         :background "#292e42" :weight 'bold)

@@ -1,6 +1,12 @@
 ;;; setup-completion.el --- 小缓冲区与正文补全 -*- lexical-binding: t; -*-
 
-(use-package vertico :config (vertico-mode 1))
+(setq read-file-name-completion-ignore-case t
+      read-buffer-completion-ignore-case t
+      tab-always-indent 'complete)
+
+(use-package vertico
+  :custom (vertico-cycle t)
+  :config (vertico-mode 1))
 (use-package orderless
   :custom
   (completion-styles '(orderless basic))

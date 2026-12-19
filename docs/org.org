@@ -25,17 +25,17 @@
 | ~visual-line-mode~                               | 启用（ ~my-org-writing~ ） | 长行按窗口宽度软折行，不写入硬换行                                       |
 | ~my-org-inhibit-pair~                            | 启用（ ~my-org-writing~ ） | 豁免 ~<~ 的自动配对，避免干扰 ~<s TAB~ 结构模板                          |
 | ~org-src-fontify-natively~ / ~tab-acts-natively~ | ~t~                        | 代码块内按目标语言高亮和缩进                                             |
-| ~org-edit-src-content-indentation~               | ~0~                        | 代码块内容顶格，不加额外 2 空格缩进                                      |
+| ~org-src-content-indentation~                    | ~0~                        | 代码块内容顶格，不加额外 2 空格缩进                                      |
 
 * 快速捕获（Capture）
 
 入口： =C-c c= （ ~org-capture~ ），保存用 =C-c C-c= ，放弃用 =C-c C-k= 。
 
-| 快捷键    | 名称 | 目标文件与位置                     | 模板内容            |
-|-----------+------+------------------------------------+---------------------|
-| =C-c c t= | 任务 | =~/org/inbox.org= 的 ~任务~ 标题下 | ~* TODO %?\n%U\n%i~ |
-| =C-c c n= | 笔记 | =~/org/notes.org= 的 ~笔记~ 标题下 | ~* %?\n%U\n%i\n%a~  |
-| =C-c c j= | 日记 | =~/org/journal.org= 年/月/日日期树 | ~* %<%H:%M> %?\n%i~ |
+| 快捷键    | 名称 | 目标文件与位置                          | 模板内容            |
+|-----------+------+-----------------------------------------+---------------------|
+| ~C-c c t~ | 任务 | 写入 =~/org/inbox.org= 的 ~任务~ 标题下 | ~* TODO %?\n%U\n%i~ |
+| ~C-c c n~ | 笔记 | 写入 =~/org/notes.org= 的 ~笔记~ 标题下 | ~* %?\n%U\n%i\n%a~  |
+| ~C-c c j~ | 日记 | 写入 =~/org/journal.org= 年/月/日日期树 | ~* %<%H:%M> %?\n%i~ |
 
 模板占位符说明： ~%?~ 为光标落点， ~%U~ 插入非活动时间戳（不污染议程）， ~%i~ 插入触发时的选区文本， ~%a~ 插入来源文件链接。
 

@@ -58,26 +58,42 @@
   (keymap-set pixel-scroll-precision-mode-map
               "<remap> <scroll-down-command>" #'my-scroll-page-up))
 
-(defun my-enable-pixel-scroll (&optional frame)
-  "Enable `pixel-scroll-precision-mode' when the first GUI FRAME is created."
-  (when (and (display-graphic-p frame)
-             (not (bound-and-true-p pixel-scroll-precision-mode)))
-    (pixel-scroll-precision-mode 1)))
+(defun my-icons-p (&optional frame)
+  "Return non-nil if FRAME can render Nerd Font icons."
+  (and (display-graphic-p frame)
+       (with-selected-frame (or frame (selected-frame))
+         (and (find-font (font-spec :family "Symbols Nerd Font Mono")) t))))
 
-;; 同时支持直接启动和通过 emacsclient 新建的图形窗口。
-(add-hook 'after-make-frame-functions #'my-enable-pixel-scroll)
-(my-enable-pixel-scroll (selected-frame))
+(defun my-disable-hl-line ()
+  "Disable line highlighting in the current buffer."
+  (setq-local global-hl-line-mode nil)
+  (hl-line-mode -1))
+
+(defvar doom-modeline-icon)
+(defvar dashboard-set-heading-icons)
+(defvar dashboard-set-file-icons)
+
+(defun my-setup-gui-frame (&optional frame)
+  "Enable GUI-only pixel scrolling and icons when a graphical FRAME opens."
+  (when (display-graphic-p frame)
+    (unless (bound-and-true-p pixel-scroll-precision-mode)
+      (pixel-scroll-precision-mode 1))
+    (when (my-icons-p frame)
+      (require 'nerd-icons nil t)
+      (setq doom-modeline-icon t
+            dashboard-set-heading-icons t
+            dashboard-set-file-icons t))))
 
 ;; 终端或缺少字体时使用文字，避免出现方框。
 (use-package nerd-icons :defer t)
-(defconst my-icons-p
-  (and (display-graphic-p) (find-font (font-spec :family "Symbols Nerd Font Mono")) t))
 (use-package doom-modeline
-  :init (setq doom-modeline-icon my-icons-p)
+  :init (setq doom-modeline-icon (my-icons-p))
   :config
   (require 'setup-modeline)
   (doom-modeline-mode 1))
 (use-package dashboard
+  :demand t
+  :hook (dashboard-mode . my-disable-hl-line)
   :init
   (setq dashboard-startup-banner
         (let ((icon (expand-file-name
@@ -85,12 +101,16 @@
           (if (and (display-images-p) (file-readable-p icon)) icon 'official))
         dashboard-items '((recents . 8) (projects . 5) (bookmarks . 5))
         dashboard-projects-backend 'project-el
-        dashboard-set-heading-icons my-icons-p
-        dashboard-set-file-icons my-icons-p
+        dashboard-set-heading-icons (my-icons-p)
+        dashboard-set-file-icons (my-icons-p)
         dashboard-icon-type 'nerd-icons)
   :config
   ;; 单独使用 -nw 也应显示启动页，传入文件时保留文件窗口。
   (let ((command-line-args (delete "-nw" (copy-sequence command-line-args))))
     (dashboard-setup-startup-hook)))
+
+;; 同时支持直接启动和通过 emacsclient 新建的图形窗口。
+(add-hook 'after-make-frame-functions #'my-setup-gui-frame)
+(my-setup-gui-frame (selected-frame))
 
 (provide 'setup-ui)

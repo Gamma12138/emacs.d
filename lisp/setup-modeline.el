@@ -42,7 +42,7 @@
 
 (defface my-modeline-progress
   '((t :inherit mode-line-emphasis))
-  "当前缓冲区的阅读进度。"
+  "Face for buffer scroll progress in the mode line."
   :group 'mode-line-faces)
 
 (doom-modeline-def-segment my-position
@@ -54,7 +54,7 @@
                           'face (doom-modeline-face 'my-modeline-progress))))))
 
 (doom-modeline-def-segment my-server
-  "显示实际连接的 Eglot 服务器，保留旁边 LSP 图标的操作菜单。"
+  "Show the active Eglot server while keeping the LSP menu icon next to it."
   (let ((server (and (featurep 'eglot) (eglot-managed-p)
                      (eglot-current-server))))
     (cond
@@ -75,7 +75,11 @@
   '(bar buffer-default-directory remote-host)
   '(major-mode my-position))
 (doom-modeline-def-modeline 'my-tree '(bar " Files "))
+(doom-modeline-def-modeline 'my-terminal
+  '(bar buffer-info-simple)
+  '(major-mode))
 (add-to-list 'doom-modeline-mode-alist '(treemacs-mode . my-tree))
+(add-to-list 'doom-modeline-mode-alist '(ghostel-mode . my-terminal))
 (add-to-list 'doom-modeline-mode-alist '(org-mode . my-org) t)
 (add-to-list 'doom-modeline-mode-alist '(dired-mode . my-directory))
 ;; Doom Modeline 在主模式切换后设置布局，此处最后隐藏启动页状态栏。

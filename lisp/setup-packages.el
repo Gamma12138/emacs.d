@@ -13,7 +13,7 @@
     paredit rainbow-delimiters sly zig-mode ghostel))
 
 (defun my-install-packages ()
-  "刷新索引并安装缺失的扩展，可在网络恢复后重新执行。"
+  "Refresh package archives and install any missing entries in `my-packages'."
   (interactive)
   (let ((missing (seq-remove #'package-installed-p my-packages)))
     (when missing

@@ -3,9 +3,10 @@
 (require 'setup-ui)
 
 (defvar treemacs--find-user-project-functions)
+(defvar treemacs-nerd-icons-tab)
 
 (defun my-tree-root ()
-  "为本地文件和 Dired 确定项目根目录，辅助缓冲区不改变文件树。"
+  "Return the project root for local files and Dired, ignoring utility buffers."
   (when (and (or buffer-file-name (derived-mode-p 'dired-mode))
              (not (file-remote-p default-directory)))
     (let ((project (project-current)))
@@ -16,7 +17,7 @@
             default-directory))))))
 
 (defun my-toggle-tree ()
-  "手动切换项目树，打开时聚焦当前文件，收起时回到编辑窗口。"
+  "Toggle the project tree, focusing the current file on open."
   (interactive)
   (require 'treemacs)
   (if (treemacs-get-local-window)
@@ -42,7 +43,7 @@
         treemacs-indent-guide-style 'line
         treemacs-default-visit-action 'treemacs-visit-node-no-split)
   :config
-  (when (and my-icons-p (require 'treemacs-nerd-icons nil t))
+  (when (and (my-icons-p) (require 'treemacs-nerd-icons nil t))
     (treemacs-nerd-icons-config)
     (treemacs-define-custom-icon
      (concat " " treemacs-nerd-icons-tab (nerd-icons-icon-for-file "main.go"))
@@ -52,6 +53,7 @@
   (setq treemacs--find-user-project-functions '(my-tree-root))
   (treemacs-follow-mode 1)
   (treemacs-project-follow-mode 1)
-  (treemacs-filewatch-mode 1))
+  (treemacs-filewatch-mode 1)
+  (treemacs-git-mode 'deferred))
 
 (provide 'setup-tree)

@@ -1,11 +1,11 @@
 ;;; setup-org.el --- 写作、任务和快速记录 -*- lexical-binding: t; -*-
 
 (defun my-org-inhibit-pair (original char)
-  "为 Org 的 <s 等模板保留单独的左尖括号。"
+  "Keep `<' unpaired in Org buffers so `<s' structure templates work cleanly."
   (or (eq char ?<) (funcall original char)))
 
 (defun my-org-writing ()
-  "按窗口宽度显示长行，保留文件原有换行。"
+  "Enable soft line wrapping and `<' pairing exclusion for Org writing."
   (visual-line-mode 1)
   (add-function :around (local 'electric-pair-inhibit-predicate)
                 #'my-org-inhibit-pair))
@@ -28,7 +28,7 @@
         org-return-follows-link t
         org-src-fontify-natively t
         org-src-tab-acts-natively t
-        org-edit-src-content-indentation 0
+        org-src-content-indentation 0
         org-todo-keywords '((sequence "TODO(t)" "NEXT(n)" "WAIT(w)" "|"
                                       "DONE(d)" "CANCELLED(c)"))
         org-log-done 'time

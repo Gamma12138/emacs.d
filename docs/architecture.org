@@ -10,7 +10,7 @@
 
 ** 加载顺序
 
-1. [[file:../early-init.el][early-init.el]]：设置 ~package-enable-at-startup nil~ 与 ~inhibit-startup-screen t~ ，关闭菜单栏、工具栏与滚动条，避免启动阶段重复初始化包与界面闪烁。
+1. [[file:../early-init.el][early-init.el]]：启动期暂缓 GC（完成后在 ~emacs-startup-hook~ 恢复至 16 MB）、将 ~read-process-output-max~ 提升至 1 MB、开启 ~frame-inhibit-implied-resize~ 与静默后台原生编译警告；关闭启动前包激活、启动页、菜单栏、工具栏与滚动条。
 2. [[file:../init.el][init.el]]：
  - 将 ~lisp/~ 加入 ~load-path~ 。
  - 指定并静默加载 ~custom.el~ （若存在；后续模块设置可覆盖同名项）。

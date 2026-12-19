@@ -5,17 +5,28 @@
 (make-directory my-state-dir t)
 (setq backup-directory-alist `(("." . ,my-state-dir))
       auto-save-file-name-transforms `((".*" ,my-state-dir t))
+      lock-file-name-transforms `((".*" ,my-state-dir t))
       recentf-save-file (expand-file-name "recentf" my-state-dir)
+      save-place-file (expand-file-name "places" my-state-dir)
       savehist-file (expand-file-name "history" my-state-dir)
       project-list-file (expand-file-name "projects" my-state-dir)
       bookmark-default-file (expand-file-name "bookmarks" my-state-dir)
-      eshell-directory-name (expand-file-name "eshell/" my-state-dir))
+      eshell-directory-name (expand-file-name "eshell/" my-state-dir)
+      use-short-answers t
+      global-auto-revert-non-file-buffers t)
 (setq-default indent-tabs-mode nil)
 (delete-selection-mode 1)
 (electric-pair-mode 1)
+(global-auto-revert-mode 1)
+(save-place-mode 1)
+(winner-mode 1)
+(global-so-long-mode 1)
 
 (use-package recentf
-  :custom (recentf-max-saved-items 150)
+  :custom
+  (recentf-max-saved-items 150)
+  (recentf-exclude
+   (list (rx (or "/.cache/" "/var/" "/elpa/" "/eln-cache/"))))
   :config (recentf-mode 1))
 (use-package savehist :config (savehist-mode 1))
 ;; 保留 C-x p 项目前缀和 C-x d 目录入口。
