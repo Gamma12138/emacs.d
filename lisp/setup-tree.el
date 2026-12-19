@@ -2,29 +2,43 @@
 
 (require 'setup-ui)
 
+(defvar treemacs--find-user-project-functions)
+
+(defun my-tree-root ()
+  "为本地文件和 Dired 确定项目根目录，辅助缓冲区不改变文件树。"
+  (when (and (or buffer-file-name (derived-mode-p 'dired-mode))
+             (not (file-remote-p default-directory)))
+    (let ((project (project-current)))
+      (directory-file-name
+       (file-truename
+        (or (and project (project-root project))
+            (locate-dominating-file default-directory "go.mod")
+            default-directory))))))
+
 (defun my-toggle-tree ()
-  "切换左侧文件树，打开时定位当前文件，保留已有工作区项目。"
+  "手动切换项目树，打开时聚焦当前文件，收起时回到编辑窗口。"
   (interactive)
   (require 'treemacs)
   (if (treemacs-get-local-window)
       (treemacs)
-    ;; 没有 Git 仓库时，Go 子目录也应从模块根目录展开。
-    (let ((default-directory
-           (or (and (not (file-remote-p default-directory))
-                    (locate-dominating-file default-directory "go.mod"))
-               default-directory)))
+    ;; 从启动页等非文件缓冲区手动打开时，使用当前目录。
+    (let ((treemacs--find-user-project-functions
+           '(my-tree-root treemacs--current-directory-project-function)))
       (save-selected-window
-        (treemacs-add-and-display-current-project))
+        (treemacs-add-and-display-current-project-exclusively))
       (when buffer-file-name
-        (save-selected-window (treemacs-find-file))))))
+        (treemacs-find-file))
+      (when-let* ((tree (treemacs-get-local-window)))
+        (select-window tree)))))
 
 (use-package treemacs
   :defer t
   :init
   (keymap-global-set "C-c s" #'my-toggle-tree)
-  (setq treemacs-position 'left
+  ;; 单项目视图只保存在内存中，避免覆盖旧的多项目工作区。
+  (setq treemacs-persist-file nil
+        treemacs-position 'left
         treemacs-width 32
-        treemacs-indentation-string " "
         treemacs-indent-guide-style 'line
         treemacs-default-visit-action 'treemacs-visit-node-no-split)
   :config
@@ -35,7 +49,9 @@
      "go.mod" "go.sum" "go.work"))
   (keymap-set treemacs-mode-map "<mouse-1>" #'treemacs-single-click-expand-action)
   (treemacs-indent-guide-mode 1)
+  (setq treemacs--find-user-project-functions '(my-tree-root))
   (treemacs-follow-mode 1)
+  (treemacs-project-follow-mode 1)
   (treemacs-filewatch-mode 1))
 
 (provide 'setup-tree)
