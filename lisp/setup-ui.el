@@ -96,9 +96,10 @@
   :hook (dashboard-mode . my-disable-hl-line)
   :init
   (setq dashboard-startup-banner
-        (let ((icon (expand-file-name
-                     "images/icons/hicolor/128x128/apps/emacs.png" data-directory)))
-          (if (and (display-images-p) (file-readable-p icon)) icon 'official))
+        (let ((svg (expand-file-name
+                    "images/icons/hicolor/scalable/apps/emacs.svg" data-directory)))
+          (if (and (image-type-available-p 'svg) (file-readable-p svg)) svg 2))
+        dashboard-image-extra-props '(:height 128)
         dashboard-items '((recents . 8) (projects . 5) (bookmarks . 5))
         dashboard-projects-backend 'project-el
         dashboard-set-heading-icons (my-icons-p)

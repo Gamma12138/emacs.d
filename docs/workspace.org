@@ -36,7 +36,7 @@
 - 主题：优先加载 ~tokyo-night~ ，首次离线未安装包时自动回退至内置 ~modus-vivendi~ 。
 - 行号与高亮：全局启用 ~column-number-mode~ 与 ~global-hl-line-mode~ ；仅在 ~prog-mode~ 启用 ~display-line-numbers-mode~ 。
 - 图标检测函数 ~my-icons-p~ ：按帧检测图形会话与 ~Symbols Nerd Font Mono~ 字体（通过 ~after-make-frame-functions~ 兼容 ~emacsclient -c~ ）；终端或缺少字体时自动回退文字，避免方框乱码。
-- Dashboard：无文件参数启动（含单独运行 ~emacs -nw~ ）显示最近文件（8）、项目（5）、书签（5），局部关闭当前行高亮（ ~my-disable-hl-line~ ）；命令行传入文件时直接打开目标文件。图形会话优先使用 Emacs 内置 PNG 图标作为横幅。
+- Dashboard：无文件参数启动（含单独运行 ~emacs -nw~ ）显示最近文件（8）、项目（5）、书签（5），局部关闭当前行高亮（ ~my-disable-hl-line~ ）；命令行传入文件时直接打开目标文件。图形会话使用 Emacs 内置矢量 ~emacs.svg~ 横幅，终端或不支持 SVG 时自动回退纯文本横幅。
 
 ** 字体（ ~setup-fonts.el~ ）
 
