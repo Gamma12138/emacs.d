@@ -10,7 +10,7 @@
   '(tokyo-night doom-modeline nerd-icons dashboard treemacs treemacs-nerd-icons
     corfu cape vertico orderless
     marginalia consult embark embark-consult magit diff-hl tempel dape
-    paredit rainbow-delimiters sly zig-mode))
+    paredit rainbow-delimiters sly zig-mode ghostel))
 
 (defun my-install-packages ()
   "刷新索引并安装缺失的扩展，可在网络恢复后重新执行。"

@@ -15,6 +15,7 @@
 (require 'setup-fonts)
 (require 'setup-tabs)
 (require 'setup-tree)
+(require 'setup-terminal)
 (require 'setup-completion)
 (require 'setup-dev)
 (require 'setup-lisp)

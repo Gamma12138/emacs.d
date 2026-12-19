@@ -23,7 +23,6 @@
 (use-package dired
   :custom (dired-dwim-target t)
   (dired-kill-when-opening-new-dired-buffer t))
-(use-package eshell :bind ("C-c e" . eshell))
 (use-package which-key :config (which-key-mode 1))
 
 (provide 'setup-core)

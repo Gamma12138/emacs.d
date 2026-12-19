@@ -1,14 +1,14 @@
 #+title: Emacs 配置
 #+language: zh-CN
 
-面向启用 Tree-sitter 的 Emacs 31.1，默认使用 Tokyo Night 深色主题。图形界面的 Dashboard 使用 Emacs 自带的桌面图标。项目管理、语言服务、诊断、Dired 和终端使用 Emacs 内置功能。侧边文件树使用 Treemacs 和 treemacs-nerd-icons。
+面向启用 Tree-sitter 的 Emacs 31.1，默认使用 Tokyo Night 深色主题。图形界面的 Dashboard 使用 Emacs 自带的桌面图标。项目管理、语言服务、诊断和文件管理使用内置组件。终端采用 Eshell 与 Ghostel。侧边文件树使用 Treemacs 和 treemacs-nerd-icons。
 
 * 教程与插件索引
 
 初次使用建议从第一篇顺读。想查定义跳转或语言服务故障，直接读第四篇；想知道补全候选从哪里来，读第三篇；准备更换插件，读第七篇。
 
 1. [[file:docs/01-basics.org][Emacs 基础概念与操作]]  Buffer、Window、Mark、Hook、which-key
-2. [[file:docs/02-interface.org][界面、文件与项目管理]]  Dashboard、Dired、Treemacs、project.el、Eshell
+2. [[file:docs/02-interface.org][界面、文件与项目管理]]  Dashboard、Dired、Treemacs、project.el、Eshell、Ghostel
 3. [[file:docs/03-completion.org][补全、搜索与交互体系]]  Vertico、Orderless、Consult、Embark、Corfu、Cape、Tempel
 4. [[file:docs/04-development.org][编程环境与开发工具]]  Tree-sitter、Eglot、Flymake、Xref、SLY、Magit、Dape
 5. [[file:docs/05-org.org][Org 写作与任务管理]]  Capture、Agenda、Babel、导出
@@ -25,6 +25,8 @@
 - 图形界面优先使用 [[https://github.com/subframe7536/maple-font/releases][Maple Mono NF CN]]。安装 =MapleMono-NF-CN.zip= 中的字体并重启 Emacs 即可。终端字体由终端模拟器控制。
 - 图形界面可执行 =M-x nerd-icons-install-fonts= 安装图标字体并重启。终端默认使用文字。
 - 全文检索需要 ripgrep。可用 =M-: (executable-find "rg")= 检查 Emacs 的搜索路径。
+
+Ghostel 需要支持动态模块的 Emacs。首次开启终端时按提示下载官方原生模块，也可以执行 =M-x ghostel-module-compile= 用兼容的 Zig 编译。模块随软件包放在本地 elpa 目录，升级后如有版本提示，执行 =M-x ghostel-download-module= 更新并重启。
 
 * 开发环境
 
@@ -48,6 +50,8 @@
 | 按键                        | 操作                                   |
 |-----------------------------+----------------------------------------|
 | C-x p p / C-x p f           | 切换项目 / 查找项目文件                |
+| C-c t / C-c T               | 切换项目底部终端 / 新建 Ghostel        |
+| C-x p t                     | 打开并聚焦项目终端                     |
 | C-x d / C-c s / C-c e       | Dired / Treemacs / Eshell              |
 | C-s / C-x b / C-c r         | 搜索当前缓冲区 / 切换缓冲区 / 全文检索 |
 | C-. / C-;                   | Embark 动作菜单 / 默认动作             |
@@ -81,9 +85,10 @@
 | lisp/ 下的模块      | 职责                                       |
 |---------------------+--------------------------------------------|
 | [[file:lisp/setup-packages.el][setup-packages.el]]   | 软件源、依赖清单、安装命令                 |
-| [[file:lisp/setup-core.el][setup-core.el]]       | 历史、备份、项目、目录、终端和按键提示     |
+| [[file:lisp/setup-core.el][setup-core.el]]       | 历史、备份、项目、目录和按键提示           |
 | [[file:lisp/setup-modeline.el][setup-modeline.el]]   | 项目、诊断、光标位置与各模式的状态栏       |
 | [[file:lisp/setup-ui.el][setup-ui.el]]         | 主题、状态栏、图标和启动页                 |
+| [[file:lisp/setup-terminal.el][setup-terminal.el]]   | Eshell、Ghostel 和项目终端                 |
 | [[file:lisp/setup-tree.el][setup-tree.el]]       | Treemacs 项目树、图标和文件定位            |
 | [[file:lisp/setup-tabs.el][setup-tabs.el]]       | 窗口标签、文件图标和切换键                 |
 | [[file:lisp/setup-fonts.el][setup-fonts.el]]      | 图形窗口的中英文等宽字体                   |

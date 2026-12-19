@@ -7,6 +7,7 @@
 目录
 - [[*从启动页读懂配置][从启动页读懂配置]]
 - [[*目录、项目与文件树][目录、项目与文件树]]
+- [[*项目终端][项目终端]]
 - [[*一次项目浏览练习][一次项目浏览练习]]
 
 * 从启动页读懂配置
@@ -43,6 +44,16 @@ Dired 把目录显示为可以操作的缓冲区，Treemacs 在左侧显示项�
 
 在 Dired 中用 RET 进入，^ 返回父目录，g 刷新，m 标记，u 取消标记，U 清空标记。大写 C 复制、R 重命名或移动。小写 d 只标记删除，x 才执行，练习时用 u 取消。两个窗口各显示一个目录时，复制目标默认建议另一个目录。当前配置进入子目录时会收起原目录缓冲区。
 
+* 项目终端
+在项目文件中按 =C-c t= 打开底部 Ghostel，运行 pwd 确认起点。默认使用 Zsh，未安装时回退到 shell-file-name。项目根目录按 project.el、上级 go.mod、当前目录的顺序确定。终端占窗口高度约三成，沿用编辑器字体和配色。
+
+- 在终端里运行 echo $$ 记下进程号，按 =C-c t= 隐藏后再打开，进程号应保持不变。输入 exit 才会结束 Shell。
+- 按 =C-c T= 新建独立会话，=C-x p t= 聚焦当前项目最近的终端。用 =C-x b= 切换到较早的会话。
+- 用 =C-c C-t= 进入复制模式，=C-c C-y= 粘贴。需要交互式终端时，可直接在 Ghostel 中运行 codex。
+- 在 Eshell 运行 less、btop、lazygit、codex 等可视命令时，ghostel-eshell 会交给专用 Ghostel 缓冲区运行。退出程序后若仍显示输出，按 q 关闭该缓冲区。外部命令需自行安装。
+
+见 [[file:../lisp/setup-terminal.el][终端配置]] 和 [[https://dakra.github.io/ghostel/][Ghostel 手册]]。
+
 * 一次项目浏览练习
 1. 用 C-x d 打开本仓库，按 C-x p f，输入 setup 和 org 两个片段，选中 setup-org.el。若文件补全按路径匹配，直接输入 lisp/setup-org.el。
 2. 按 M-: 输入 =(project-root (project-current t))= 查看项目根，再用 C-h v default-directory 查当前目录，比较二者。
@@ -50,7 +61,7 @@ Dired 把目录显示为可以操作的缓冲区，Treemacs 在左侧显示项�
 #+begin_src emacs-lisp
 (expand-file-name "README.org" default-directory)
 #+end_src
-Eshell 用 Lisp 实现命令解释器，能混合外部命令和 Lisp 求值。它不自动采用 zsh 的别名和启动脚本。需要完整终端控制的交互程序可在系统终端运行。C-c e 可能复用已有 Eshell，先用 pwd 核对目录。
+Eshell 用 Lisp 实现命令解释器，能混合外部命令和 Lisp 求值。它不自动采用 zsh 的别名和启动脚本。C-c e 可能复用已有 Eshell，先用 pwd 核对目录。
 
 找不到项目时先确认文件位于仓库内，再用 M-x project-remember-project 添加已知项目。最近文件失效可用 M-x recentf-cleanup 清理记录。见 [[file:../lisp/setup-core.el][文件与项目设置]]。
 
