@@ -95,7 +95,7 @@ use-package 是声明方式，常与不同管理器配合。leaf.el 也提供声
 | Dape                 | dap-mode 与 lsp-mode 生态联系紧密；内置 GUD 可直接驱动支持的命令行调试器                       |
 | Tempel               | YASnippet 有独立片段语法；内置 Skeleton、Tempo 适合用 Lisp 拼模板；迁移检查占位符和跳转键      |
 | 内置 Dired           | Dirvish 增强 Dired 的预览和界面，Ranger.el 偏多列浏览；大目录注意预览成本                      |
-| 内置 Speedbar        | Treemacs 提供工作区和项目树，NeoTree 提供侧栏目录树；先试 C-x p f 是否足够                     |
+| Treemacs             | Treemacs 支持多项目工作区，内置 Speedbar 可浏览目录与符号，NeoTree 提供侧栏目录树              |
 | 内置 Eshell          | 内置 Shell 驱动外部 shell，Term 模拟终端；vterm 依赖原生模块，Eat 主要用 Elisp 模拟终端        |
 | Magit 和 diff-hl     | 内置 VC 覆盖多版本系统，git-gutter 提供行变化提示；边栏插件不能单独代替提交界面                |
 | SLY                  | SLIME 使用另一套交互环境；可共用 SBCL，留意 REPL、后端和按键差异                               |

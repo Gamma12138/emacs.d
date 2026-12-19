@@ -7,7 +7,8 @@
 
 ;; popupinfo 随 Corfu 发布。内置包由 Emacs 自己管理。
 (defconst my-packages
-  '(tokyo-night doom-modeline nerd-icons dashboard corfu cape vertico orderless
+  '(tokyo-night doom-modeline nerd-icons dashboard treemacs treemacs-nerd-icons
+    corfu cape vertico orderless
     marginalia consult embark embark-consult magit diff-hl tempel dape
     paredit rainbow-delimiters sly zig-mode))
 

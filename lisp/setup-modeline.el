@@ -74,7 +74,8 @@
 (doom-modeline-def-modeline 'my-directory
   '(bar buffer-default-directory remote-host)
   '(major-mode my-position))
-(doom-modeline-def-modeline 'speedbar '(bar " Files "))
+(doom-modeline-def-modeline 'my-tree '(bar " Files "))
+(add-to-list 'doom-modeline-mode-alist '(treemacs-mode . my-tree))
 (add-to-list 'doom-modeline-mode-alist '(org-mode . my-org) t)
 (add-to-list 'doom-modeline-mode-alist '(dired-mode . my-directory))
 ;; Doom Modeline 在主模式切换后设置布局，此处最后隐藏启动页状态栏。
