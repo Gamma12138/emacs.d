@@ -1,103 +1,117 @@
-#+title: Emacs 配置
+#+title: Emacs 配置参考手册
 #+language: zh-CN
+#+options: toc:2 num:nil
 
-面向启用 Tree-sitter 的 Emacs 31.1，默认使用 Tokyo Night 深色主题。图形界面的 Dashboard 使用 Emacs 自带的桌面图标。项目管理、语言服务、诊断和文件管理使用内置组件。终端采用 Eshell 与 Ghostel。侧边文件树使用 Treemacs 和 treemacs-nerd-icons。
+面向启用 Tree-sitter 与动态模块的 *Emacs 31.1* 精简模块化配置。默认使用 Tokyo Night 深色主题，优先采用内置组件（ ~project.el~ 、 ~eglot~ 、 ~flymake~ 、 ~xref~ 、 ~dired~ 、 ~tab-line~ 、 ~pixel-scroll-precision-mode~ ），同时兼容 Wayland/GUI 与终端（ ~-nw~ ）会话。
 
-* 教程与插件索引
+* 文档导航
 
-初次使用建议从第一篇顺读。想查定义跳转或语言服务故障，直接读第四篇；想知道补全候选从哪里来，读第三篇；准备更换插件，读第七篇。
+| 文档             | 内容范围                                                                            |
+|------------------+-------------------------------------------------------------------------------------|
+| [[file:docs/workspace.org][工作区与交互]]     | 基础行为、主题与字体、状态栏、平滑滚动、标签与 Treemacs、Eshell/Ghostel、补全与模板 |
+| [[file:docs/development.org][编程与调试]]       | 语言支持矩阵、Tree-sitter、Eglot、诊断与导航、Lisp（IELM/SLY）、Magit 与 Dape       |
+| [[file:docs/org.org][Org 写作与任务]]   | =~/org/= 目录结构、外观排版、Capture 模板、TODO 与周议程、Babel 与导出              |
+| [[file:docs/architecture.org][架构、选型与排错]] | 启动加载链、包管理与扩展约定、核心组件选型依据、常见故障排查                        |
 
-1. [[file:docs/01-basics.org][Emacs 基础概念与操作]]  Buffer、Window、Mark、Hook、which-key
-2. [[file:docs/02-interface.org][界面、文件与项目管理]]  Dashboard、Dired、Treemacs、project.el、Eshell、Ghostel
-3. [[file:docs/03-completion.org][补全、搜索与交互体系]]  Vertico、Orderless、Consult、Embark、Corfu、Cape、Tempel
-4. [[file:docs/04-development.org][编程环境与开发工具]]  Tree-sitter、Eglot、Flymake、Xref、SLY、Magit、Dape
-5. [[file:docs/05-org.org][Org 写作与任务管理]]  Capture、Agenda、Babel、导出
-6. [[file:docs/06-configuration.org][Emacs Lisp 与配置入门]]  IELM、package.el、use-package、配置排错
-7. [[file:docs/07-comparison.org][插件对比与现代 Emacs 生态演进]]  lsp-mode、lsp-bridge、Company、Helm、Ivy、Projectile 等
+* 安装与初始化
 
-* 启动
+** 启动方式
 
-将仓库放在 =~/.config/emacs/= 后运行 =emacs= 或 =emacs -nw= 启动。若已有传统配置，可在仓库根目录执行 =emacs --init-directory="$PWD"= 显式指定路径。
+- 将仓库放置在 =~/.config/emacs/= ，执行 ~emacs~ （GUI）或 ~emacs -nw~ （终端）。
+- 需要与现有配置隔离测试时，在仓库根目录执行 ~emacs --init-directory="$PWD"~ 。
+- 首次交互启动会在本地无 ~elpa/archives~ 索引时自动调用 ~my-install-packages~ ；离线或网络中断后可手动重新执行。
 
-首次交互启动会通过 package.el 从 GNU ELPA、NonGNU ELPA 和 MELPA 安装扩展。网络中断或新增依赖后，执行 =M-x my-install-packages= 并重启。升级可用 =M-x list-packages=，按 =U= 标记升级，再按 =x= 确认。
+** 初始化命令
 
-- 执行 =M-x my-install-grammars= 安装缺失的 Rust、Go、C 语法库，需要 Git、C/C++ 编译器和 GitHub 网络访问。重开源文件生效。
-- 图形界面优先使用 [[https://github.com/subframe7536/maple-font/releases][Maple Mono NF CN]]。安装 =MapleMono-NF-CN.zip= 中的字体并重启 Emacs 即可。终端字体由终端模拟器控制。
-- 图形界面可执行 =M-x nerd-icons-install-fonts= 安装图标字体并重启。终端默认使用文字。
-- 全文检索需要 ripgrep。可用 =M-: (executable-find "rg")= 检查 Emacs 的搜索路径。
+| 命令                           | 作用                                       | 备注                                              |
+|--------------------------------+--------------------------------------------+---------------------------------------------------|
+| ~M-x my-install-packages~      | 刷新软件源并安装 ~my-packages~ 中缺失的包  | 首次离线失败或新增依赖后执行并重启                |
+| ~M-x my-install-grammars~      | 编译安装 Rust、Go、C 的 Tree-sitter 语法库 | 需 ~git~ 、C/C++ 编译器及 GitHub 网络             |
+| ~M-x nerd-icons-install-fonts~ | 安装 ~Symbols Nerd Font Mono~ 图标字体     | 仅 GUI 需要；终端自动回退为文字                   |
+| ~M-x ghostel-download-module~  | 下载或更新 Ghostel 官方预编译原生模块      | 亦可用 ~M-x ghostel-module-compile~ 本地 Zig 编译 |
 
-Ghostel 需要支持动态模块的 Emacs。首次开启终端时按提示下载官方原生模块，也可以执行 =M-x ghostel-module-compile= 用兼容的 Zig 编译。模块随软件包放在本地 elpa 目录，升级后如有版本提示，执行 =M-x ghostel-download-module= 更新并重启。
+** 外部依赖
 
-* 开发环境
+| 类别 | 外部程序 / 字体                                 | 用途                                                | 必要性     |
+|------+-------------------------------------------------+-----------------------------------------------------+------------|
+| 检索 | ~rg~ （ripgrep）                                | ~consult-ripgrep~ 全文检索                          | 推荐       |
+| 终端 | ~zsh~                                           | Ghostel 默认 Shell（缺失时回退 ~shell-file-name~ ） | 可选       |
+| 字体 | Maple Mono NF CN、Symbols Nerd Font Mono        | GUI 中英文等宽字体与状态栏/树图标                   | GUI 推荐   |
+| LSP  | ~rust-analyzer~ 、 ~gopls~ 、 ~clangd~ 、 ~zls~ | Rust / Go / C / Zig 语言服务（Eglot 自动检测）      | 按语言可选 |
+| Lisp | ~sbcl~                                          | Common Lisp 运行时（ ~M-x sly~ 按需启动）           | 按语言可选 |
+| 调试 | ~dlv~ （Delve）、 ~lldb-dap~                    | Dape 调试适配器                                     | 按语言可选 |
 
-| 文件  | 主模式          | 外部程序                                                      |
-|-------+-----------------+---------------------------------------------------------------|
-| .rs   | rust-ts-mode    | rust-analyzer，可用 =rustup component add rust-analyzer= 安装 |
-| .go   | go-ts-mode      | gopls                                                         |
-| .c    | c-ts-mode       | clangd                                                        |
-| .zig  | zig-mode        | zls                                                           |
-| .lisp | lisp-mode       | SBCL，执行 =M-x sly= 连接                                     |
-| .el   | emacs-lisp-mode | 内置 IELM                                                     |
+* 快捷键速查
 
-前四种模式打开本地文件时会尝试启动可用的语言服务器。Eglot 负责连接，并将结果交给 Flymake、Eldoc、Xref 和 Corfu。安装服务器后可执行 =M-x eglot= 连接。Dape 调试另需对应适配器，例如 Go 的 Delve 或 C 和 Rust 的 lldb-dap。
+下表列出本配置所有自定义绑定、覆盖原生行为的按键，以及高频内置入口。
 
-* 常用操作
+** 文件、标签、项目与终端
 
-按 =C-c s= 打开并聚焦当前项目的文件树，RET 打开选中的文件。侧栏可见时自动跟随项目，收起后保持关闭。
+| 按键                              | 命令                                                   | 说明                                       |
+|-----------------------------------+--------------------------------------------------------+--------------------------------------------|
+| =C-c s=                           | ~my-toggle-tree~                                       | 打开并聚焦当前项目 Treemacs，再按收起      |
+| =C-c [= / =C-c ]=                 | ~tab-line-switch-to-prev-tab~ / ~next-tab~             | 切换当前窗口的上一个 / 下一个标签          |
+| =C-x d=                           | ~dired~                                                | 打开目录（内置，已启用双窗目标与切换回收） |
+| =C-x p p= / =C-x p f= / =C-x p g= | ~project-switch-project~ / ~find-file~ / ~find-regexp~ | 切换项目 / 查找项目文件 / 项目检索         |
+| =C-c e=                           | ~eshell~                                               | 打开 Eshell（交互式 TUI 自动转交 Ghostel） |
+| =C-c t= / =C-c T=                 | ~my-toggle-terminal~ / ~my-new-terminal~               | 显示/隐藏项目底部 Ghostel / 新建独立终端   |
+| =C-x p t=                         | ~my-project-terminal~                                  | 打开并聚焦当前项目终端                     |
+| =C-c C-t= / =C-c C-y=             | ~ghostel-copy-mode~ / ~ghostel-yank~                   | Ghostel 复制模式 / 粘贴                    |
+| =PgDn= / =PgUp= / =C-v= / =M-v=   | ~my-scroll-page-down~ / ~my-scroll-page-up~            | GUI 下平滑翻页（Ghostel 内保留终端翻页键） |
 
-每个窗口顶部的 Tab Line 按打开顺序显示缓冲区，隐藏 Dashboard 和内部缓冲区。用 =C-c [= 和 =C-c ]= 循环切换，也可点击标签。点击 × 或未保存标记 ● 会收起标签，缓冲区仍可用 =C-x b= 找回。用 =C-x k= 关闭缓冲区。
+** 搜索、补全与模板
 
-| 按键                        | 操作                                   |
-|-----------------------------+----------------------------------------|
-| C-x p p / C-x p f           | 切换项目 / 查找项目文件                |
-| C-c t / C-c T               | 切换项目底部终端 / 新建 Ghostel        |
-| C-x p t                     | 打开并聚焦项目终端                     |
-| C-x d / C-c s / C-c e       | Dired / Treemacs / Eshell              |
-| C-s / C-x b / C-c r         | 搜索当前缓冲区 / 切换缓冲区 / 全文检索 |
-| C-. / C-;                   | Embark 动作菜单 / 默认动作             |
-| M-. / M-,                   | 跳到定义 / 返回                        |
-| C-c l r / C-c l a / C-c l f | 重命名 / 代码操作 / 格式化             |
-| C-c l h                     | 切换当前缓冲区的内联提示               |
-| C-c l s                     | 切换当前缓冲区的语义高亮               |
-| C-c ! / M-g n / M-g p       | 诊断列表 / 下一个问题 / 上一个问题     |
-| C-x g / C-c d               | Magit 状态 / Dape 调试                 |
-| M-+ / M-*                   | 补全模板 / 选择模板                    |
-| C-c i / C-x C-e             | 打开 IELM / 求值前一个表达式           |
+| 按键          | 命令                                | 说明                                                   |
+|---------------+-------------------------------------+--------------------------------------------------------|
+| =C-s=         | ~consult-line~                      | 搜索当前缓冲区（覆盖原生 ~isearch-forward~ ）          |
+| =C-x b=       | ~consult-buffer~                    | 切换缓冲区、最近文件与书签（覆盖 ~switch-to-buffer~ ） |
+| =C-c r=       | ~consult-ripgrep~                   | 使用 ~rg~ 全文检索                                     |
+| =M-g i=       | ~consult-imenu~                     | 按符号大纲跳转                                         |
+| =C-.= / =C-;= | ~embark-act~ / ~embark-dwim~        | 目标上下文动作菜单 / 执行默认动作                      |
+| =M-+= / =M-*= | ~tempel-complete~ / ~tempel-insert~ | 补全展开模板 / 选择并插入模板                          |
 
-* Org 写作与任务管理
+** 编程、LSP、Git 与调试
 
-按 =C-c c t= 记录任务，输入标题后按 =C-c C-c= 保存，或按 =C-c C-k= 放弃。个人文件保存在 =~/org/= 中，首次记录时自动创建对应文件。
+| 按键                              | 命令                                                    | 说明                                           |
+|-----------------------------------+---------------------------------------------------------+------------------------------------------------|
+| =M-.= / =M-,= / =M-?=             | ~xref-find-definitions~ / ~go-back~ / ~find-references~ | 跳定义 / 返回 / 查引用（ ~consult-xref~ 展示） |
+| =C-c l r= / =C-c l a= / =C-c l f= | ~eglot-rename~ / ~code-actions~ / ~format-buffer~       | 重命名 / 代码操作 / 格式化                     |
+| =C-c l h= / =C-c l s=             | ~eglot-inlay-hints-mode~ / ~eglot-semantic-tokens-mode~ | 切换当前缓冲区内联提示 / 语义高亮              |
+| =C-c !=                           | ~flymake-show-buffer-diagnostics~                       | 查看当前缓冲区诊断列表                         |
+| =M-g n= / =M-g p=                 | ~flymake-goto-next-error~ / ~goto-prev-error~           | 下一个 / 上一个诊断问题                        |
+| =C-x g=                           | ~magit-status~                                          | 打开 Magit 状态页                              |
+| =C-c d=                           | ~dape~                                                  | 启动 Dape 调试                                 |
+| =C-c i=                           | ~ielm~                                                  | 打开内置 Emacs Lisp REPL                       |
 
-| 快捷键  | 记录类型           | 保存位置    |
-|---------+--------------------+-------------|
-| C-c c t | 待办任务           | inbox.org   |
-| C-c c n | 带来源链接的笔记   | notes.org   |
-| C-c c j | 按年月日归档的日记 | journal.org |
+** Org 写作与任务管理
 
-在任务标题上按 =C-c C-t= 选择 TODO、NEXT、WAIT、DONE 或 CANCELLED。完成时自动记录时间。用 =C-c C-s= 安排日期，或用 =C-c C-d= 设置截止日期。按 =C-c a a= 查看从周一开始的周议程，按 =C-c a t= 查看包括未排期任务在内的待办列表。议程读取 =~/org/= 顶层的 Org 文件。
+| 按键                  | 命令             | 说明                                             |
+|-----------------------+------------------+--------------------------------------------------|
+| =C-c c t= / =n= / =j= | ~org-capture~    | 快速记录任务 / 笔记 / 日记到 =~/org/=            |
+| =C-c a a= / =C-c a t= | ~org-agenda~     | 打开周议程（周一起始） / 全部待办列表            |
+| =C-c o=               | ~org-store-link~ | 存储当前位置链接（ =C-c C-l= 插入， =RET= 打开） |
 
-写作时自动缩进并按窗口宽度折行。按 =C-c o= 记住当前位置，在 Org 中按 =C-c C-l= 插入链接，回车打开。行首输入 =<s= 后按 TAB 插入代码块，按 =C-c '= 在独立缓冲区编辑代码。执行 Babel 代码仍需确认。
+* 配置模块索引
 
-* 配置模块
+由 [[file:early-init.el][early-init.el]] 与 [[file:init.el][init.el]] 按下列顺序加载：
 
-=early-init.el= 处理启动界面，由 =init.el= 按顺序加载下列模块。扩展、编译缓存、语法库、运行记录和 Customize 写入的 =custom.el= 均由 Git 忽略。
-
-| lisp/ 下的模块      | 职责                                       |
-|---------------------+--------------------------------------------|
-| [[file:lisp/setup-packages.el][setup-packages.el]]   | 软件源、依赖清单、安装命令                 |
-| [[file:lisp/setup-core.el][setup-core.el]]       | 历史、备份、项目、目录和按键提示           |
-| [[file:lisp/setup-modeline.el][setup-modeline.el]]   | 项目、诊断、光标位置与各模式的状态栏       |
-| [[file:lisp/setup-ui.el][setup-ui.el]]         | 主题、平滑滚动、状态栏、图标和启动页       |
-| [[file:lisp/setup-terminal.el][setup-terminal.el]]   | Eshell、Ghostel 和项目终端                 |
-| [[file:lisp/setup-tree.el][setup-tree.el]]       | Treemacs 项目树、图标和文件定位            |
-| [[file:lisp/setup-tabs.el][setup-tabs.el]]       | 窗口标签、文件图标和切换键                 |
-| [[file:lisp/setup-fonts.el][setup-fonts.el]]      | 图形窗口的中英文等宽字体                   |
-| [[file:lisp/setup-completion.el][setup-completion.el]] | 小缓冲区、正文补全和仓库根目录的 templates |
-| [[file:lisp/setup-dev.el][setup-dev.el]]        | 语法库、语言服务、调试与 Git 差异标记      |
-| [[file:lisp/setup-lisp.el][setup-lisp.el]]       | Paredit、彩色括号、IELM 和 SLY             |
-| [[file:lisp/setup-org.el][setup-org.el]]        | Org 写作、任务捕获和议程                   |
-
+| 模块                | 职责                                                                            |
+|---------------------+---------------------------------------------------------------------------------|
+| [[file:early-init.el][early-init.el]]       | 关闭启动前包激活、启动页、菜单栏、工具栏与滚动条                                |
+| [[file:init.el][init.el]]             | 注册 ~lisp/~ 、加载 ~custom.el~ 、首次安装依赖并加载各模块                      |
+| [[file:lisp/setup-packages.el][setup-packages.el]]   | 软件源（GNU/NonGNU/MELPA）、 ~my-packages~ 列表与 ~my-install-packages~         |
+| [[file:lisp/setup-core.el][setup-core.el]]       | ~var/~ 状态目录、编辑默认项、 ~recentf~ 、 ~savehist~ 、 ~dired~ 、 ~which-key~ |
+| [[file:lisp/setup-ui.el][setup-ui.el]]         | 主题、行号、平滑滚动、图标检测、 ~doom-modeline~ 与 Dashboard                   |
+| [[file:lisp/setup-modeline.el][setup-modeline.el]]   | 按缓冲区类型定制的状态栏分段与配色                                              |
+| [[file:lisp/setup-fonts.el][setup-fonts.el]]      | GUI 与 ~emacsclient~ 的 Maple Mono NF CN 字体设置                               |
+| [[file:lisp/setup-tabs.el][setup-tabs.el]]       | 窗口级 ~tab-line~ 标签栏、文件图标与未保存圆点标识                              |
+| [[file:lisp/setup-tree.el][setup-tree.el]]       | 单项目跟随的 Treemacs 文件树与 Nerd 图标                                        |
+| [[file:lisp/setup-terminal.el][setup-terminal.el]]   | Eshell、 ~ghostel-eshell~ 接管与底部按项目复用的 Ghostel                        |
+| [[file:lisp/setup-completion.el][setup-completion.el]] | Vertico 生态、Corfu + Cape 正文补全与 Tempel 模板                               |
+| [[file:lisp/setup-dev.el][setup-dev.el]]        | Tree-sitter、Eglot、Flymake、Xref、Magit、 ~diff-hl~ 与 Dape                    |
+| [[file:lisp/setup-lisp.el][setup-lisp.el]]       | Paredit、 ~rainbow-delimiters~ 、IELM 与 SLY（SBCL）                            |
+| [[file:lisp/setup-org.el][setup-org.el]]        | Org 写作外观、Capture 模板、TODO/Agenda 与 ~org-tempo~                          |
 
 * 许可
 
-本配置采用 [[file:LICENSE][GNU GPL v3.0 或更新版本]]。第三方扩展各自遵循其原有许可证。
+本配置采用 [[file:LICENSE][GNU GPL v3.0 或更新版本]]，第三方扩展遵循各自原有许可证。

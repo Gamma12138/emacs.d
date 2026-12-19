@@ -1,0 +1,62 @@
+#+title: Org 写作与任务管理
+#+language: zh-CN
+#+options: toc:2 num:nil
+
+[[file:../README.org][← 返回 README]]
+
+对应模块：[[file:../lisp/setup-org.el][setup-org.el]]。个人笔记与任务数据保存在 =~/org/= ，与配置仓库分离。
+
+* 目录布局与写作外观
+
+** 文件组织
+
+- ~org-directory~ ： =~/org/= （首次加载 Org 时自动创建）。
+- ~org-agenda-files~ ：指向 =~/org/= 顶层目录，所有顶层 ~.org~ 文件自动纳入议程。
+- ~org-default-notes-file~ ： =~/org/inbox.org= 。
+
+** 编辑与显示设置
+
+| 选项 / 行为                                      | 当前值                     | 效果                                                                     |
+|--------------------------------------------------+----------------------------+--------------------------------------------------------------------------|
+| ~org-startup-indented~                           | ~t~                        | 按标题层级视觉缩进                                                       |
+| ~org-hide-emphasis-markers~                      | ~t~                        | 隐藏 ~*粗体*~ 、 ~=等宽=~ 等外层标记符                                   |
+| ~org-pretty-entities~                            | ~t~                        | 美化数学符号与特殊实体显示（可用 ~org-toggle-pretty-entities~ 临时切换） |
+| ~org-return-follows-link~                        | ~t~                        | 在链接上直接按 =RET= 跳转                                                |
+| ~visual-line-mode~                               | 启用（ ~my-org-writing~ ） | 长行按窗口宽度软折行，不写入硬换行                                       |
+| ~my-org-inhibit-pair~                            | 启用（ ~my-org-writing~ ） | 豁免 ~<~ 的自动配对，避免干扰 ~<s TAB~ 结构模板                          |
+| ~org-src-fontify-natively~ / ~tab-acts-natively~ | ~t~                        | 代码块内按目标语言高亮和缩进                                             |
+| ~org-edit-src-content-indentation~               | ~0~                        | 代码块内容顶格，不加额外 2 空格缩进                                      |
+
+* 快速捕获（Capture）
+
+入口： =C-c c= （ ~org-capture~ ），保存用 =C-c C-c= ，放弃用 =C-c C-k= 。
+
+| 快捷键    | 名称 | 目标文件与位置                     | 模板内容            |
+|-----------+------+------------------------------------+---------------------|
+| =C-c c t= | 任务 | =~/org/inbox.org= 的 ~任务~ 标题下 | ~* TODO %?\n%U\n%i~ |
+| =C-c c n= | 笔记 | =~/org/notes.org= 的 ~笔记~ 标题下 | ~* %?\n%U\n%i\n%a~  |
+| =C-c c j= | 日记 | =~/org/journal.org= 年/月/日日期树 | ~* %<%H:%M> %?\n%i~ |
+
+模板占位符说明： ~%?~ 为光标落点， ~%U~ 插入非活动时间戳（不污染议程）， ~%i~ 插入触发时的选区文本， ~%a~ 插入来源文件链接。
+
+* 任务状态与周议程（Agenda）
+
+** 任务状态流转
+
+- ~org-todo-keywords~ ： ~TODO(t)~ 、 ~NEXT(n)~ 、 ~WAIT(w)~ → 完成态 ~DONE(d)~ 、 ~CANCELLED(c)~ 。
+- ~org-log-done 'time~ ：切换到完成态时自动写入 ~CLOSED~ 时间戳。
+- 常用按键： =C-c C-t= 切换状态， =C-c C-s= 设置计划日期（ ~SCHEDULED~ ）， =C-c C-d= 设置截止日期（ ~DEADLINE~ ）， =C-c C-x C-s= 归档当前子树。
+
+** 议程视图
+
+- ~org-agenda-start-on-weekday 1~ ：周议程从周一开始。
+- ~org-agenda-span 'week~ ：默认显示一周。
+- ~org-agenda-window-setup 'current-window~ ：在当前窗口打开议程，不破坏现有分屏布局。
+- 常用入口： =C-c a a= 周议程， =C-c a t= 全部未完成 TODO 列表（含未排期条目）；议程内按 =RET= 跳回原文， =g= 刷新， =q= 退出。
+
+* 链接、代码块与导出
+
+- *链接* ： =C-c o= （ ~org-store-link~ ）存储当前位置（未占用 =C-c l= ，保留给 Eglot），在 Org 文档按 =C-c C-l= 插入链接，按 =RET= 或 =C-c C-o= 打开。
+- *结构模板* ：已加载内置 ~org-tempo~ ，行首输入 =<s= 后按 =TAB= 插入 ~#+begin_src~ 代码块；块内按 =C-c '= 打开独立编辑缓冲区，再按 =C-c '= 返回。
+- *Babel 执行* ：代码块内按 =C-c C-c= 求值；本配置保留执行前确认，未显式配置额外语言后端。
+- *导出* ： =C-c C-e= 打开导出菜单（如 =h h= 导出 HTML， =l p= 通过 LaTeX 导出 PDF；中文 PDF 需系统安装中文字体及对应 LaTeX 引擎配置）。

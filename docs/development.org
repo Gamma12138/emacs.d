@@ -1,0 +1,78 @@
+#+title: 编程与调试
+#+language: zh-CN
+#+options: toc:2 num:nil
+
+[[file:../README.org][← 返回 README]]
+
+覆盖语法解析、语言服务、诊断导航、Lisp 交互环境、Git 与调试器集成。对应模块：[[file:../lisp/setup-dev.el][setup-dev.el]]、[[file:../lisp/setup-lisp.el][setup-lisp.el]]。
+
+* 语言支持矩阵
+
+| 后缀    | 主模式            | Tree-sitter 语法库 | LSP 服务器          | 调试适配器示例 | 特殊配置                                                                              |
+|---------+-------------------+--------------------+---------------------+----------------+---------------------------------------------------------------------------------------|
+| ~.rs~   | ~rust-ts-mode~    | ~rust~             | ~rust-analyzer~     | ~lldb-dap~     | 自动启动前额外校验 ~rust-analyzer --version~                                          |
+| ~.go~   | ~go-ts-mode~      | ~go~               | ~gopls~             | ~dlv dap~      | 保留 tab，固定 ~tab-width~ 与 ~go-ts-indent-offset~ 为 4；预设 ~gopls~ 提示与语义高亮 |
+| ~.c~    | ~c-ts-mode~       | ~c~                | ~clangd~            | ~lldb-dap~     | 建议项目根提供 ~compile_commands.json~                                                |
+| ~.zig~  | ~zig-mode~        | 无（第三方模式）   | ~zls~               | ~lldb-dap~     | 自动关联 ~\\.zig\\'~                                                                  |
+| ~.lisp~ | ~lisp-mode~       | 无                 | 无（SLY + ~sbcl~ ） | SLY 调试器     | Paredit + ~rainbow-delimiters~ ；手动 ~M-x sly~ 启动                                  |
+| ~.el~   | ~emacs-lisp-mode~ | 无                 | 内置                | Edebug / IELM  | Paredit + ~rainbow-delimiters~ ； =C-c i= 打开 IELM                                   |
+
+* Tree-sitter 与 Eglot
+
+** Tree-sitter 语法库
+
+- 通过 ~(setopt treesit-enabled-modes '(rust-ts-mode go-ts-mode c-ts-mode))~ 让 Emacs 31 在语法库可用时自动启用对应 ~-ts-mode~ 。
+- 语法源码登记在 ~treesit-language-source-alist~ （官方 GitHub 仓库）；执行 ~M-x my-install-grammars~ 即可按需编译安装缺失的 Rust / Go / C 语法库。
+- 安装完成后重新打开对应源文件即可切换至 ~-ts-mode~ 。
+
+** Eglot 自动连接与能力配置
+
+- 钩子 ~my-eglot-maybe-start~ 仅在满足以下条件时调用 ~eglot-ensure~ ：
+ 1. 当前缓冲区关联本地文件（排除 TRAMP 远程文件）。
+ 2. ~executable-find~ 找到对应语言服务器（Rust 额外执行 ~rust-analyzer --version~ ，避免仅有 ~rustup~ 代理壳而未装组件时误启动）。
+- 安装新服务器后，可在缓冲区手动执行 ~M-x eglot~ ；协议排错使用 ~M-x eglot-events-buffer~ 。
+- ~eglot-workspace-configuration~ 为 ~gopls~ 预设了：
+ - ~:semanticTokens t~
+ - ~:hints~ ： ~:assignVariableTypes~ 、 ~:rangeVariableTypes~ 、 ~:parameterNames~ 均为 ~t~ 。
+- 在任何由 Eglot 管理的缓冲区中，可用 =C-c l h= 切换 ~eglot-inlay-hints-mode~ ，用 =C-c l s= 切换 ~eglot-semantic-tokens-mode~ 。
+
+* 导航、诊断与代码操作
+
+Eglot 自动对接 Emacs 内置基础设施：
+
+- *Xref（定义/引用）* ：由 [[file:../lisp/setup-completion.el][setup-completion.el]] 将 ~xref-show-xrefs-function~ 与 ~xref-show-definitions-function~ 交给 ~consult-xref~ 预览展示。
+- *Eldoc* ：全局启用 ~global-eldoc-mode~ ，需要完整文档时调用 ~M-x eldoc-doc-buffer~ 。
+- *Flymake* ：承载 LSP 诊断，状态栏 ~my-diagnostics~ 分段实时显示非零计数。
+- *CAPF* ：为 Corfu 提供语义补全候选。
+
+| 按键                  | 命令                                                    | 作用                       |
+|-----------------------+---------------------------------------------------------+----------------------------|
+| =M-.= / =M-,=         | ~xref-find-definitions~ / ~xref-go-back~                | 跳转定义 / 返回上一位置    |
+| =M-?=                 | ~xref-find-references~                                  | 查找全部引用               |
+| =C-c !=               | ~flymake-show-buffer-diagnostics~                       | 列出当前缓冲区诊断         |
+| =M-g n= / =M-g p=     | ~flymake-goto-next-error~ / ~flymake-goto-prev-error~   | 跳转到下 / 上一个问题      |
+| =C-c l r=             | ~eglot-rename~                                          | 跨项目重命名符号           |
+| =C-c l a=             | ~eglot-code-actions~                                    | 触发 LSP 代码修复/重构动作 |
+| =C-c l f=             | ~eglot-format-buffer~                                   | 使用语言服务器格式化缓冲区 |
+| =C-c l h= / =C-c l s= | ~eglot-inlay-hints-mode~ / ~eglot-semantic-tokens-mode~ | 切换内联提示 / 语义高亮    |
+
+* Lisp 开发环境
+
+[[file:../lisp/setup-lisp.el][setup-lisp.el]] 统一处理 Emacs Lisp 与 Common Lisp：
+
+- *结构编辑与括号着色* ：在 ~emacs-lisp-mode~ 、 ~lisp-mode~ 、 ~ielm-mode~ 、 ~sly-mrepl-mode~ 启用 ~paredit-mode~ 与 ~rainbow-delimiters-mode~ ； ~my-enable-paredit~ 会自动关闭 ~electric-pair-local-mode~ 以防括号重复补全。
+- *Emacs Lisp* ： =C-c i= 打开内置 ~ielm~ ；源码中可用 =C-x C-e= 求值前一个表达式。
+- *Common Lisp* ： ~inferior-lisp-program~ 设为 ~sbcl~ ，打开 ~.lisp~ 文件自动启用 ~sly-mode~ ，但不自动拉起进程；需要 REPL 时手动执行 ~M-x sly~ 。
+
+* Git 与调试
+
+** 版本控制（Magit + ~diff-hl~ ）
+
+- =C-x g= 打开 ~magit-status~ 。
+- 全局启用 ~global-diff-hl-mode~ ，在左侧边栏标出行级增删改；终端模式（非图形界面）自动开启 ~diff-hl-margin-mode~ 。
+- 已挂载 ~magit-post-refresh~ → ~diff-hl-magit-post-refresh~ ，在 Magit 提交或暂存后边栏标记自动同步。
+
+** 调试（Dape）
+
+- =C-c d= 调用 ~dape~ 选择语言配置启动调试（需事先构建含调试信息的目标程序并安装对应适配器，如 Go 的 ~dlv~ 、C/Rust/Zig 的 ~lldb-dap~ ）。
+- 常用命令： ~M-x dape-breakpoint-toggle~ 设断点，暂停后使用 ~dape-next~ 、 ~dape-step-in~ 、 ~dape-continue~ 控制执行。

@@ -1,0 +1,74 @@
+#+title: 架构、选型与排错
+#+language: zh-CN
+#+options: toc:2 num:nil
+
+[[file:../README.org][← 返回 README]]
+
+说明启动加载顺序、包管理与模块扩展约定、核心组件选型依据及高频故障排查。
+
+* 启动加载链与目录结构
+
+** 加载顺序
+
+1. [[file:../early-init.el][early-init.el]]：设置 ~package-enable-at-startup nil~ 与 ~inhibit-startup-screen t~ ，关闭菜单栏、工具栏与滚动条，避免启动阶段重复初始化包与界面闪烁。
+2. [[file:../init.el][init.el]]：
+ - 将 ~lisp/~ 加入 ~load-path~ 。
+ - 指定并静默加载 ~custom.el~ （若存在；后续模块设置可覆盖同名项）。
+ - 加载 [[file:../lisp/setup-packages.el][setup-packages.el]]；仅当非批处理且本地不存在 ~elpa/archives~ 索引时自动执行 ~my-install-packages~ 。
+ - 按依赖顺序 ~require~ 其余模块： ~setup-core~ → ~setup-ui~ （内部按需加载 ~setup-modeline~ ）→ ~setup-fonts~ → ~setup-tabs~ → ~setup-tree~ → ~setup-terminal~ → ~setup-completion~ → ~setup-dev~ → ~setup-lisp~ → ~setup-org~ 。
+
+** Git 忽略目录
+
+以下运行期状态与本地产物均由 [[file:../.gitignore][.gitignore]] 忽略，不纳入版本控制：
+
+- ~elpa/~ 、 ~eln-cache/~ 、 ~tree-sitter/~ 、 ~*.elc~ ：第三方包、原生编译缓存与语法库。
+- ~var/~ 、 ~custom.el~ 、 ~transient/~ 、 ~auto-save-list/~ 、 ~network-security.data~ 、 ~.cache/~ 、 ~tramp~ ：运行期记录与 Customize 输出。
+
+* 包管理与扩展约定
+
+** 管理第三方依赖
+
+- 软件源：内置 GNU ELPA、NonGNU ELPA 及 [[file:../lisp/setup-packages.el][setup-packages.el]] 追加的 MELPA。
+- 所有第三方扩展统一登记在 ~my-packages~ 常量中，用 ~use-package~ 声明加载条件与配置；内置包不写入 ~my-packages~ 。
+- 新增依赖步骤：将包名加入 ~my-packages~ → 执行 ~M-x my-install-packages~ → 重启 Emacs。
+- 升级依赖：执行 ~M-x list-packages~ ，按 =U= 标记可升级包，再按 =x= 执行。
+
+** 新增配置模块
+
+在 ~lisp/~ 下新建 ~setup-<topic>.el~ ，末尾 ~(provide 'setup-<topic>)~ ，并在 [[file:../init.el][init.el]] 中 ~(require 'setup-<topic>)~ 。编写 Elisp 时遵循以下约定：
+
+- 首行启用 ~-*- lexical-binding: t; -*-~ 。
+- 仅 ~;~ 注释使用中文，docstring、报错与状态文本使用英文。
+- 涉及图形窗口的特性（字体、像素滚动等）通过 ~after-make-frame-functions~ 兼容 ~emacsclient~ ，并确保 ~emacs -nw~ 正常回退。
+- 变更快捷键前检查是否与现有前缀冲突（尤其是 =C-c l= 留给 Eglot， =C-c c= / =C-c a= / =C-c o= 留给 Org）。
+
+* 核心组件选型依据
+
+本配置以「Emacs 31.1 内置能力优先、最小必要第三方扩展、模块边界清晰」为原则：
+
+| 领域     | 当前方案                                             | 选择理由                                                                    | 主要替代方案与切换注意                                                        |
+|----------+------------------------------------------------------+-----------------------------------------------------------------------------+-------------------------------------------------------------------------------|
+| 包管理   | 内置 ~package.el~ + ~use-package~                    | 零外部引导依赖， ~my-packages~ 清单清晰可控                                 | ~elpaca~ / ~straight.el~ （需锁版本或源码构建时考虑）                         |
+| 语法高亮 | 内置 ~treesit~ （Emacs 31 ~treesit-enabled-modes~ ） | 增量语法树，原生集成                                                        | 传统正则主模式（无需编译语法库）                                              |
+| 语言服务 | 内置 ~eglot~                                         | 直接复用 Xref、Eldoc、Flymake、CAPF，零重复概念                             | ~lsp-mode~ （需要丰富自带 UI 时）、 ~lsp-bridge~ （需维护 Python 进程与 ACM） |
+| 诊断     | 内置 ~flymake~                                       | 与 Eglot 原生对接，状态栏直接读取缓存计数                                   | ~flycheck~ （已有独立外部 checker 链时）                                      |
+| 项目管理 | 内置 ~project.el~                                    | 与 Consult、Eglot、Ghostel、Treemacs 统一根目录来源                         | ~projectile~ （依赖其专属项目类型/构建命令时）                                |
+| 小缓冲区 | Vertico + Orderless + Marginalia + Consult + Embark  | 组件解耦、贴近原生补全协议                                                  | Helm / Ivy（一体化框架，但定制耦合度更高）                                    |
+| 正文补全 | Corfu + Cape + Tempel                                | 基于标准 CAPF，与 Eglot 和内置补全无缝衔接                                  | Company + YASnippet                                                           |
+| 文件树   | Treemacs + ~treemacs-nerd-icons~                     | 单项目跟随、侧栏图标与按键体验接近现代编辑器                                | 内置 Speedbar / Dired / Dirvish                                               |
+| 终端     | Eshell + Ghostel（ ~libghostty-vt~ ）                | Eshell 保留 Lisp 集成，Ghostel 承担 Zsh 与全屏 TUI（ ~codex~ 、 ~btop~ 等） | ~vterm~ （ ~libvterm~ ）、 ~eat~ （纯 Elisp，无需原生模块）                   |
+| 平滑滚动 | 内置 ~pixel-scroll-precision-mode~                   | 零外部依赖，已适配键盘逐行、滚轮插值与 Ghostel 兼容                         | ~ultra-scroll~ （高刷触控板或含超大图片 Org 文件需更高帧率时可切换）          |
+
+* 常见故障排查
+
+| 症状                                   | 排查命令 / 检查点                                                                      | 处理方式                                                                                   |
+|----------------------------------------+----------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------|
+| 启动报错或模块加载失败                 | ~emacs --debug-init~ ；对比 ~emacs -Q~ ；查看 =C-h e= （ ~*Messages*~ ）               | 根据回溯定位模块；语法括号问题运行 ~M-x check-parens~                                      |
+| 首次离线启动缺少扩展                   | 检查本地是否有 ~elpa/archives~ 及对应包目录                                            | 联网后执行 ~M-x my-install-packages~ 并重启                                                |
+| 状态栏或文件树显示方框                 | 确认图形会话且安装 ~Symbols Nerd Font Mono~ ，求值 ~my-icons-p~                        | 执行 ~M-x nerd-icons-install-fonts~ 并重启图形 Emacs                                       |
+| 源码未启用 ~-ts-mode~                  | 求值 ~(treesit-language-available-p 'go)~ （替换为对应语言）                           | 执行 ~M-x my-install-grammars~ 并重新打开文件                                              |
+| Eglot 未自动启动                       | 确认是本地文件；求值 ~(executable-find "gopls")~ ；Rust 核对 ~rust-analyzer --version~ | 安装对应语言服务器或 ~rustup component add rust-analyzer~ ；查看 ~M-x eglot-events-buffer~ |
+| C 项目头文件报错                       | 检查项目根是否存在编译数据库                                                           | 生成 ~compile_commands.json~ 后重启 Eglot（ ~M-x eglot-reconnect~ ）                       |
+| Ghostel 提示缺少或版本不匹配的原生模块 | 检查 ~elpa/ghostel-*/~ 下动态库状态                                                    | 执行 ~M-x ghostel-download-module~ （或 ~M-x ghostel-module-compile~ ）并重启              |
+| ~consult-ripgrep~ 报错或无结果         | 求值 ~(executable-find "rg")~ ，确认未被 ~.gitignore~ 忽略                             | 安装 ~ripgrep~ 并确保在 Emacs ~exec-path~ 中                                               |
+| Org Agenda 看不到某份文件的任务        | 查看 ~C-h v org-agenda-files~                                                          | 确认文件位于 =~/org/= 顶层，且任务使用了已配置的 TODO 关键字                               |
