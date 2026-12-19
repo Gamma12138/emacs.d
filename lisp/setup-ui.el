@@ -8,6 +8,14 @@
 (global-hl-line-mode 1)
 (add-hook 'prog-mode-hook #'display-line-numbers-mode)
 
+;; 图形界面按像素滚动，滚轮和翻页键平滑过渡，不叠加额外惯性。
+(use-package pixel-scroll
+  :if (display-graphic-p)
+  :custom
+  (pixel-scroll-precision-interpolate-mice t)
+  (pixel-scroll-precision-interpolate-page t)
+  :config (pixel-scroll-precision-mode 1))
+
 ;; 终端或缺少字体时使用文字，避免出现方框。
 (use-package nerd-icons :defer t)
 (defconst my-icons-p
