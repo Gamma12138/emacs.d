@@ -12,14 +12,15 @@
 
 [[file:../lisp/setup-core.el][setup-core.el]] 将运行期产生的文件统一放入 ~var/~ （已被 ~.gitignore~ 忽略），避免污染源码目录：
 
-| 数据                   | 路径                              | 说明                                                                                         |
-|------------------------+-----------------------------------+----------------------------------------------------------------------------------------------|
-| 备份、自动保存与锁文件 | ~var/~                            | ~backup-directory-alist~ 、 ~auto-save-file-name-transforms~ 、 ~lock-file-name-transforms~  |
-| 最近文件               | ~var/recentf~                     | 最多保留 150 条（ ~recentf-max-saved-items~ ），排除 ~.cache~ / ~var~ / ~elpa~ / ~eln-cache~ |
-| 光标位置               | ~var/places~                      | ~save-place-mode~ 恢复上次打开文件的光标位置                                                 |
-| 输入历史               | ~var/history~                     | ~savehist-mode~ 持久化小缓冲区历史                                                           |
-| 项目与书签             | ~var/projects~ 、 ~var/bookmarks~ | ~project.el~ 与内置书签记录                                                                  |
-| Eshell 数据            | ~var/eshell/~                     | Eshell 历史与别名目录                                                                        |
+| 数据                   | 路径                              | 说明                                                                                                                        |
+|------------------------+-----------------------------------+-----------------------------------------------------------------------------------------------------------------------------|
+| 备份、自动保存与锁文件 | ~var/~ 、 ~var/auto-save-list/~   | ~backup-directory-alist~ 、 ~auto-save-file-name-transforms~ 、 ~auto-save-list-file-prefix~ 、 ~lock-file-name-transforms~ |
+| 最近文件               | ~var/recentf~                     | 最多保留 150 条（ ~recentf-max-saved-items~ ），排除 ~.cache~ / ~var~ / ~elpa~ / ~eln-cache~                                |
+| 光标位置               | ~var/places~                      | ~save-place-mode~ 恢复上次打开文件的光标位置                                                                                |
+| 输入历史               | ~var/history~                     | ~savehist-mode~ 持久化小缓冲区历史                                                                                          |
+| 项目与书签             | ~var/projects~ 、 ~var/bookmarks~ | ~project.el~ 与内置书签记录                                                                                                 |
+| Eshell 与 TRAMP 数据   | ~var/eshell/~ 、 ~var/tramp~      | Eshell 历史与别名目录、TRAMP 连接缓存（ ~tramp-persistency-file-name~ ）                                                    |
+| Racket 运行数据        | ~var/racket-mode/~                | ~racket-mode~ 的 REPL 历史、命令脚本与文档索引缓存                                                                          |
 
 ** 默认编辑行为调整
 

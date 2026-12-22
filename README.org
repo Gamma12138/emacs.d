@@ -23,23 +23,23 @@
 
 ** 初始化命令
 
-| 命令                           | 作用                                       | 备注                                              |
-|--------------------------------+--------------------------------------------+---------------------------------------------------|
-| ~M-x my-install-packages~      | 刷新软件源并安装 ~my-packages~ 中缺失的包  | 首次离线失败或新增依赖后执行并重启                |
-| ~M-x my-install-grammars~      | 编译安装 Rust、Go、C 的 Tree-sitter 语法库 | 需 ~git~ 、C/C++ 编译器及 GitHub 网络             |
-| ~M-x nerd-icons-install-fonts~ | 安装 ~Symbols Nerd Font Mono~ 图标字体     | 仅 GUI 需要；终端自动回退为文字                   |
-| ~M-x ghostel-download-module~  | 下载或更新 Ghostel 官方预编译原生模块      | 亦可用 ~M-x ghostel-module-compile~ 本地 Zig 编译 |
+| 命令                           | 作用                                                    | 备注                                              |
+|--------------------------------+---------------------------------------------------------+---------------------------------------------------|
+| ~M-x my-install-packages~      | 刷新软件源并安装 ~my-packages~ 中缺失的包               | 首次离线失败或新增依赖后执行并重启                |
+| ~M-x my-install-grammars~      | 编译安装 Rust、Go（含 ~go.mod~ / ~go.work~ ）、C 语法库 | 需 ~git~ 、C/C++ 编译器及 GitHub 网络             |
+| ~M-x nerd-icons-install-fonts~ | 安装 ~Symbols Nerd Font Mono~ 图标字体                  | 仅 GUI 需要；终端自动回退为文字                   |
+| ~M-x ghostel-download-module~  | 下载或更新 Ghostel 官方预编译原生模块                   | 亦可用 ~M-x ghostel-module-compile~ 本地 Zig 编译 |
 
 ** 外部依赖
 
-| 类别 | 外部程序 / 字体                                 | 用途                                                | 必要性     |
-|------+-------------------------------------------------+-----------------------------------------------------+------------|
-| 检索 | ~rg~ （ripgrep）                                | ~consult-ripgrep~ 全文检索                          | 推荐       |
-| 终端 | ~zsh~                                           | Ghostel 默认 Shell（缺失时回退 ~shell-file-name~ ） | 可选       |
-| 字体 | Maple Mono NF CN、Symbols Nerd Font Mono        | GUI 中英文等宽字体与状态栏/树图标                   | GUI 推荐   |
-| LSP  | ~rust-analyzer~ 、 ~gopls~ 、 ~clangd~ 、 ~zls~ | Rust / Go / C / Zig 语言服务（Eglot 自动检测）      | 按语言可选 |
-| Lisp | ~sbcl~                                          | Common Lisp 运行时（ ~M-x sly~ 按需启动）           | 按语言可选 |
-| 调试 | ~dlv~ （Delve）、 ~lldb-dap~                    | Dape 调试适配器                                     | 按语言可选 |
+| 类别 | 外部程序 / 字体                                 | 用途                                                                      | 必要性     |
+|------+-------------------------------------------------+---------------------------------------------------------------------------+------------|
+| 检索 | ~rg~ （ripgrep）                                | ~consult-ripgrep~ 全文检索                                                | 推荐       |
+| 终端 | ~zsh~                                           | Ghostel 默认 Shell（缺失时回退 ~shell-file-name~ ）                       | 可选       |
+| 字体 | Maple Mono NF CN、Symbols Nerd Font Mono        | GUI 中英文等宽字体与状态栏/树图标                                         | GUI 推荐   |
+| LSP  | ~rust-analyzer~ 、 ~gopls~ 、 ~clangd~ 、 ~zls~ | Rust / Go / C / Zig 语言服务（Eglot 自动检测）                            | 按语言可选 |
+| Lisp | ~sbcl~ 、 ~racket~                              | Common Lisp（ ~M-x sly~ ）与 Racket（ ~racket-mode~ / ~racket-xp-mode~ ） | 按语言可选 |
+| 调试 | ~dlv~ （Delve）、 ~lldb-dap~                    | Dape 调试适配器                                                           | 按语言可选 |
 
 * 快捷键速查
 
@@ -110,7 +110,7 @@
 | [[file:lisp/setup-terminal.el][setup-terminal.el]]   | Eshell、 ~ghostel-eshell~ 接管与底部按项目复用的 Ghostel                   |
 | [[file:lisp/setup-completion.el][setup-completion.el]] | Vertico 生态、Corfu + Cape 正文补全与 Tempel 模板                          |
 | [[file:lisp/setup-dev.el][setup-dev.el]]        | Tree-sitter、Eglot、Flymake、Xref、Magit、 ~diff-hl~ 与 Dape               |
-| [[file:lisp/setup-lisp.el][setup-lisp.el]]       | Paredit、 ~rainbow-delimiters~ 、IELM 与 SLY（SBCL）                       |
+| [[file:lisp/setup-lisp.el][setup-lisp.el]]       | Paredit、 ~rainbow-delimiters~ 、IELM、SLY（SBCL）与 ~racket-mode~         |
 | [[file:lisp/setup-org.el][setup-org.el]]        | Org 写作外观、Capture 模板、TODO/Agenda 与 ~org-tempo~                     |
 
 * 许可
