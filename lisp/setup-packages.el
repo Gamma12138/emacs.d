@@ -10,7 +10,7 @@
   '(tokyo-night doom-modeline nerd-icons dashboard treemacs treemacs-nerd-icons
     corfu cape vertico orderless
     marginalia consult embark embark-consult magit diff-hl tempel dape
-    paredit rainbow-delimiters sly zig-mode ghostel))
+    paredit rainbow-delimiters sly racket-mode zig-mode ghostel))
 
 (defun my-install-packages ()
   "Refresh package archives and install any missing entries in `my-packages'."
