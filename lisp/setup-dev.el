@@ -3,15 +3,16 @@
 (use-package treesit
   :config
   ;; 让 Emacs 31 按语法库可用性选择模式。
-  (setopt treesit-enabled-modes '(rust-ts-mode go-ts-mode c-ts-mode))
-  (dolist (lang '(rust go c))
-    (setf (alist-get lang treesit-language-source-alist)
-          (list (format "https://github.com/tree-sitter/tree-sitter-%s" lang)))))
+  (setopt treesit-enabled-modes
+          '(rust-ts-mode go-ts-mode go-mod-ts-mode go-work-ts-mode c-ts-mode)))
 
 (defun my-install-grammars ()
   "Install missing Tree-sitter grammars for Rust, Go, and C."
   (interactive)
-  (dolist (lang '(rust go c))
+  ;; 加载对应模式，复用 Emacs 31 内置并固定版本的语法库源。
+  (dolist (mode '(rust-ts-mode go-ts-mode c-ts-mode))
+    (require mode))
+  (dolist (lang '(rust go gomod gowork c))
     (unless (treesit-language-available-p lang)
       (treesit-install-language-grammar lang))))
 
