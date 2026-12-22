@@ -69,12 +69,12 @@
                                   :rangeVariableTypes t
                                   :parameterNames t))))
   :hook ((rust-ts-mode go-ts-mode c-ts-mode zig-mode) . my-eglot-maybe-start)
-  :bind (("C-c l r" . eglot-rename)
-         ("C-c l a" . eglot-code-actions)
-         ("C-c l f" . eglot-format-buffer)
-         :map eglot-mode-map
-         ("C-c l h" . eglot-inlay-hints-mode)
-         ("C-c l s" . eglot-semantic-tokens-mode)))
+  :bind (:map eglot-mode-map
+              ("C-c l r" . eglot-rename)
+              ("C-c l a" . eglot-code-actions)
+              ("C-c l f" . eglot-format-buffer)
+              ("C-c l h" . eglot-inlay-hints-mode)
+              ("C-c l s" . eglot-semantic-tokens-mode)))
 (use-package dape :bind ("C-c d" . dape))
 (use-package magit :bind ("C-x g" . magit-status))
 (defun my-diff-hl-sync-frame (&optional frame)
