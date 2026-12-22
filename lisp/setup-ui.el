@@ -70,8 +70,19 @@
   (hl-line-mode -1))
 
 (defvar doom-modeline-icon)
+(defvar dashboard-buffer-name)
 (defvar dashboard-set-heading-icons)
 (defvar dashboard-set-file-icons)
+(declare-function dashboard-open "dashboard" (&rest _))
+
+(defun my-dashboard-initial-buffer ()
+  "Refresh and return the Dashboard buffer for new `emacsclient' frames."
+  (let ((icons (my-icons-p)))
+    (when icons (require 'nerd-icons nil t))
+    (setq dashboard-set-heading-icons icons
+          dashboard-set-file-icons icons))
+  (dashboard-open)
+  (get-buffer dashboard-buffer-name))
 
 (defun my-setup-gui-frame (&optional frame)
   "Enable GUI-only pixel scrolling and icons when a graphical FRAME opens."
@@ -108,7 +119,13 @@
   :config
   ;; 单独使用 -nw 也应显示启动页，传入文件时保留文件窗口。
   (let ((command-line-args (delete "-nw" (copy-sequence command-line-args))))
-    (dashboard-setup-startup-hook)))
+    (dashboard-setup-startup-hook))
+  (add-hook 'window-size-change-functions #'dashboard-resize-on-hook 100)
+  ;; 启动完成后再设置 initial-buffer-choice，确保 daemon/emacsclient 新建无参窗口显示启动页，
+  ;; 同时避免直接用 emacs <file> 启动时额外分屏。
+  (add-hook 'emacs-startup-hook
+            (lambda ()
+              (setq initial-buffer-choice #'my-dashboard-initial-buffer))))
 
 ;; 同时支持直接启动和通过 emacsclient 新建的图形窗口。
 (add-hook 'after-make-frame-functions #'my-setup-gui-frame)
