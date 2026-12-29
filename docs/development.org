@@ -8,22 +8,33 @@
 
 * 语言支持矩阵
 
-| 后缀                         | 主模式                                              | Tree-sitter 语法库        | LSP 服务器          | 调试适配器示例 | 特殊配置                                                                              |
-|------------------------------+-----------------------------------------------------+---------------------------+---------------------+----------------+---------------------------------------------------------------------------------------|
-| ~.rs~                        | ~rust-ts-mode~                                      | ~rust~                    | ~rust-analyzer~     | ~lldb-dap~     | 自动启动前额外校验 ~rust-analyzer --version~                                          |
-| ~.go~ / ~go.mod~ / ~go.work~ | ~go-ts-mode~ / ~go-mod-ts-mode~ / ~go-work-ts-mode~ | ~go~ / ~gomod~ / ~gowork~ | ~gopls~             | ~dlv dap~      | 保留 tab，固定 ~tab-width~ 与 ~go-ts-indent-offset~ 为 4；预设 ~gopls~ 提示与语义高亮 |
-| ~.c~                         | ~c-ts-mode~                                         | ~c~                       | ~clangd~            | ~lldb-dap~     | 建议项目根提供 ~compile_commands.json~                                                |
-| ~.zig~                       | ~zig-mode~                                          | 无（第三方模式）          | ~zls~               | ~lldb-dap~     | 自动关联 ~\\.zig\\'~                                                                  |
-| ~.lisp~                      | ~lisp-mode~                                         | 无                        | 无（SLY + ~sbcl~ ） | SLY 调试器     | Paredit + ~rainbow-delimiters~ ；手动 ~M-x sly~ 启动                                  |
-| ~.rkt~ / ~.rktd~ / ~.rktl~   | ~racket-mode~                                       | 无（第三方模式）          | ~racket-xp-mode~    | Racket 调试器  | Paredit + ~rainbow-delimiters~ ；本地检测到 ~racket~ 自动启用 ~racket-xp-mode~        |
-| ~.el~                        | ~emacs-lisp-mode~                                   | 无                        | 内置                | Edebug / IELM  | Paredit + ~rainbow-delimiters~ ； =C-c i= 打开 IELM                                   |
+| 后缀                             | 主模式                                              | Tree-sitter 语法库            | LSP 服务器                                                 | 调试适配器示例 | 特殊配置                                                                              |
+|----------------------------------+-----------------------------------------------------+-------------------------------+------------------------------------------------------------+----------------+---------------------------------------------------------------------------------------|
+| ~.rs~                            | ~rust-ts-mode~                                      | ~rust~                        | ~rust-analyzer~                                            | ~lldb-dap~     | 自动启动前额外校验 ~rust-analyzer --version~                                          |
+| ~.go~ / ~go.mod~ / ~go.work~     | ~go-ts-mode~ / ~go-mod-ts-mode~ / ~go-work-ts-mode~ | ~go~ / ~gomod~ / ~gowork~     | ~gopls~                                                    | ~dlv dap~      | 保留 tab，固定 ~tab-width~ 与 ~go-ts-indent-offset~ 为 4；预设 ~gopls~ 提示与语义高亮 |
+| ~.c~                             | ~c-ts-mode~                                         | ~c~                           | ~clangd~                                                   | ~lldb-dap~     | 建议项目根提供 ~compile_commands.json~                                                |
+| ~.zig~                           | ~zig-mode~                                          | 无（第三方模式）              | ~zls~                                                      | ~lldb-dap~     | 自动关联 ~\\.zig\\'~                                                                  |
+| ~.py~                            | ~python-ts-mode~                                    | ~python~                      | ~ty~ （或 ~basedpyright~ / ~pyright~ / ~pylsp~ / ~ruff~ ） | ~debugpy~      | Eglot 自动按顺序选用已安装的 Python 语言服务                                          |
+| ~.sh~ / ~.bash~ / ~.zsh~         | ~bash-ts-mode~                                      | ~bash~                        | ~bash-language-server~                                     | 无             | 由内置 ~sh-mode~ 映射至 ~bash-ts-mode~                                                |
+| ~.html~                          | ~mhtml-ts-mode~                                     | ~html~ / ~css~ / ~javascript~ | ~vscode-html-language-server~                              | 无             | 显式绑定 HTML 服务器，避免继承 ~js-mode~ 误启 ~typescript-language-server~            |
+| ~.css~                           | ~css-ts-mode~                                       | ~css~                         | ~vscode-css-language-server~                               | 无             | 支持内嵌与独立样式表                                                                  |
+| ~.js~ / ~.jsx~ / ~.mjs~ / ~.cjs~ | ~js-ts-mode~                                        | ~javascript~ / ~jsdoc~        | ~typescript-language-server~                               | 无             | 补充关联 ~.mjs~ / ~.cjs~                                                              |
+| ~.ts~ / ~.mts~ / ~.cts~ / ~.tsx~ | ~typescript-ts-mode~ / ~tsx-ts-mode~                | ~typescript~ / ~tsx~          | ~typescript-language-server~                               | 无             | 补充关联 ~.mts~ / ~.cts~                                                              |
+| ~.json~ / ~.jsonc~               | ~json-ts-mode~                                      | ~json~                        | ~vscode-json-language-server~                              | 无             | 补充关联 ~.jsonc~                                                                     |
+| ~.yaml~ / ~.yml~                 | ~yaml-ts-mode~                                      | ~yaml~                        | ~yaml-language-server~                                     | 无             | 自动开启行号显示                                                                      |
+| ~.toml~                          | ~toml-ts-mode~                                      | ~toml~                        | ~tombi~                                                    | 无             | 自动开启行号显示                                                                      |
+| ~Dockerfile~                     | ~dockerfile-ts-mode~                                | ~dockerfile~                  | ~docker-langserver~                                        | 无             | 内置 ~dockerfile-ts-mode~                                                             |
+| ~.env~ / ~.ini~ / ~.conf~        | ~conf-mode~                                         | 无（内置）                    | 无                                                         | 无             | 补充关联 ~.env~ / ~.env.*~ ，自动开启行号显示                                         |
+| ~.lisp~                          | ~lisp-mode~                                         | 无                            | 无（SLY + ~sbcl~ ）                                        | SLY 调试器     | Paredit + ~rainbow-delimiters~ ；手动 ~M-x sly~ 启动                                  |
+| ~.rkt~ / ~.rktd~ / ~.rktl~       | ~racket-mode~                                       | 无（第三方模式）              | ~racket-xp-mode~                                           | Racket 调试器  | Paredit + ~rainbow-delimiters~ ；本地检测到 ~racket~ 自动启用 ~racket-xp-mode~        |
+| ~.el~                            | ~emacs-lisp-mode~                                   | 无                            | 内置                                                       | Edebug / IELM  | Paredit + ~rainbow-delimiters~ ； =C-c i= 打开 IELM                                   |
 
 * Tree-sitter 与 Eglot
 
 ** Tree-sitter 语法库
 
-- 通过 ~(setopt treesit-enabled-modes '(rust-ts-mode go-ts-mode go-mod-ts-mode go-work-ts-mode c-ts-mode))~ 让 Emacs 31 在语法库可用时自动启用对应 ~-ts-mode~ 。
-- 执行 ~M-x my-install-grammars~ 时先加载对应内置模式以复用 Emacs 31 固定版本的 ~treesit-language-source-alist~ 源，按需编译安装缺失的 ~rust~ / ~go~ / ~gomod~ / ~gowork~ / ~c~ 语法库。
+- 通过 ~(setopt treesit-enabled-modes my-treesit-modes)~ 让 Emacs 31 在语法库可用时自动启用对应 ~-ts-mode~ （覆盖 Rust / Go / C / Python / Shell / HTML / CSS / JS / TS / TSX / JSON / YAML / TOML / Dockerfile）。
+- 执行 ~M-x my-install-grammars~ 时先加载对应内置模式以复用 Emacs 31 固定版本的 ~treesit-language-source-alist~ 源，按需编译安装 ~my-treesit-grammars~ 中缺失的语法库。
 - 安装完成后重新打开对应源文件即可切换至 ~-ts-mode~ 。
 
 ** Eglot 自动连接与能力配置

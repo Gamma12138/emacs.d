@@ -53,6 +53,8 @@
               (propertize (format " %d%%%% " percent)
                           'face (doom-modeline-face 'my-modeline-progress))))))
 
+(defvar my-eglot-servers)
+
 (doom-modeline-def-segment my-server
   "Show the active Eglot server while keeping the LSP menu icon next to it."
   (let ((server (and (featurep 'eglot) (eglot-managed-p)
@@ -62,7 +64,8 @@
       (propertize (concat " " (eglot--server-name server) " ")
                   'face (doom-modeline-face 'doom-modeline-lsp-success)))
      ((and buffer-file-name
-           (memq major-mode '(go-ts-mode zig-mode rust-ts-mode c-ts-mode)))
+           (boundp 'my-eglot-servers)
+           (assq major-mode my-eglot-servers))
       (propertize " LSP offline " 'face (doom-modeline-face 'shadow))))))
 
 (doom-modeline-def-modeline 'main

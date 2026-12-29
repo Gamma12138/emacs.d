@@ -6,7 +6,8 @@
               'modus-vivendi) t)
 (column-number-mode 1)
 (global-hl-line-mode 1)
-(add-hook 'prog-mode-hook #'display-line-numbers-mode)
+(dolist (hook '(prog-mode-hook yaml-ts-mode-hook toml-ts-mode-hook conf-mode-hook))
+  (add-hook hook #'display-line-numbers-mode))
 
 ;; 键盘逐行平滑滚动，避免光标越界时整屏居中跳动；scroll-margin 保持 0 以配合像素滚动。
 (setq scroll-conservatively 101
