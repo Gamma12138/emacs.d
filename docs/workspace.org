@@ -21,6 +21,7 @@
 | 项目与书签             | ~var/projects~ 、 ~var/bookmarks~ | ~project.el~ 与内置书签记录                                                                                                 |
 | Eshell 与 TRAMP 数据   | ~var/eshell/~ 、 ~var/tramp~      | Eshell 历史与别名目录、TRAMP 连接缓存（ ~tramp-persistency-file-name~ ）                                                    |
 | Racket 运行数据        | ~var/racket-mode/~                | ~racket-mode~ 的 REPL 历史、命令脚本与文档索引缓存                                                                          |
+| CIDER 历史             | ~var/cider-repl-history~          | Clojure / ClojureScript 的 CIDER REPL 历史记录（ ~cider-repl-history-file~ ）                                               |
 
 ** 默认编辑行为调整
 

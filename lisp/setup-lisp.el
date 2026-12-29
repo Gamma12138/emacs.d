@@ -14,13 +14,15 @@
 (use-package paredit
   :commands paredit-mode
   :hook ((emacs-lisp-mode lisp-mode ielm-mode sly-mrepl-mode
-          racket-mode racket-repl-mode) . my-enable-paredit)
+          racket-mode racket-repl-mode clojure-ts-mode cider-repl-mode)
+         . my-enable-paredit)
   :config
   ;; 保留 REPL 的回车提交，换行缩进仍可用 C-j。
   (keymap-unset paredit-mode-map "RET" t))
 (use-package rainbow-delimiters
   :hook ((emacs-lisp-mode lisp-mode ielm-mode sly-mrepl-mode
-          racket-mode racket-repl-mode) . rainbow-delimiters-mode))
+          racket-mode racket-repl-mode clojure-ts-mode cider-repl-mode)
+         . rainbow-delimiters-mode))
 (use-package ielm :bind ("C-c i" . ielm))
 
 ;; 仅在手动调用 M-x sly 时启动 SBCL。
@@ -43,5 +45,18 @@
     (setq racket-doc-index-directory racket-dir
           racket-repl-history-directory racket-dir
           racket-repl-command-file (expand-file-name "repl.rkt" racket-dir))))
+
+(use-package clojure-ts-mode
+  :mode (("\\.\\(?:clj\\|edn\\|bb\\)\\'" . clojure-ts-mode)
+         ("\\.cljs\\'" . clojure-ts-clojurescript-mode)
+         ("\\.cljc\\'" . clojure-ts-clojurec-mode)))
+
+;; 按需使用 M-x cider-jack-in-clj / cider-jack-in-cljs / cider-jack-in-clj&cljs 启动 REPL。
+(use-package cider
+  :commands (cider-jack-in-clj cider-jack-in-cljs cider-jack-in-clj&cljs cider-connect)
+  :init
+  (setq cider-repl-history-file (expand-file-name "cider-repl-history" my-state-dir)
+        cider-save-file-on-load t
+        cider-repl-display-help-banner nil))
 
 (provide 'setup-lisp)

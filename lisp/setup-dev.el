@@ -83,7 +83,10 @@
     (json-ts-mode . ("vscode-json-language-server"))
     (yaml-ts-mode . ("yaml-language-server"))
     (toml-ts-mode . ("tombi"))
-    (dockerfile-ts-mode . ("docker-langserver")))
+    (dockerfile-ts-mode . ("docker-langserver"))
+    (clojure-ts-mode . ("clojure-lsp"))
+    (clojure-ts-clojurescript-mode . ("clojure-lsp"))
+    (clojure-ts-clojurec-mode . ("clojure-lsp")))
   "Map Eglot-managed major modes to candidate LSP server executables.")
 
 (defvar my-rust-analyzer-ready nil

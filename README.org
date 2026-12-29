@@ -32,14 +32,14 @@
 
 ** 外部依赖
 
-| 类别 | 外部程序 / 字体                                                                                                                                                                                                      | 用途                                                                      | 必要性     |
-|------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------+------------|
-| 检索 | ~rg~ （ripgrep）                                                                                                                                                                                                     | ~consult-ripgrep~ 全文检索                                                | 推荐       |
-| 终端 | ~zsh~                                                                                                                                                                                                                | Ghostel 默认 Shell（缺失时回退 ~shell-file-name~ ）                       | 可选       |
-| 字体 | Maple Mono NF CN、Symbols Nerd Font Mono                                                                                                                                                                             | GUI 中英文等宽字体与状态栏/树图标                                         | GUI 推荐   |
-| LSP  | ~rust-analyzer~ 、 ~gopls~ 、 ~clangd~ 、 ~zls~ 、 ~ty~ / ~ruff~ 、 ~bash-language-server~ 、 ~vscode-*-language-server~ 、 ~typescript-language-server~ 、 ~yaml-language-server~ 、 ~tombi~ 、 ~docker-langserver~ | 系统语言、Python、Shell、Web/TS 与配置文件语言服务（Eglot 自动检测）      | 按语言可选 |
-| Lisp | ~sbcl~ 、 ~racket~                                                                                                                                                                                                   | Common Lisp（ ~M-x sly~ ）与 Racket（ ~racket-mode~ / ~racket-xp-mode~ ） | 按语言可选 |
-| 调试 | ~dlv~ （Delve）、 ~lldb-dap~                                                                                                                                                                                         | Dape 调试适配器                                                           | 按语言可选 |
+| 类别 | 外部程序 / 字体                                                                                                                                                                                                      | 用途                                                                                                       | 必要性     |
+|------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------+------------|
+| 检索 | ~rg~ （ripgrep）                                                                                                                                                                                                     | ~consult-ripgrep~ 全文检索                                                                                 | 推荐       |
+| 终端 | ~zsh~                                                                                                                                                                                                                | Ghostel 默认 Shell（缺失时回退 ~shell-file-name~ ）                                                        | 可选       |
+| 字体 | Maple Mono NF CN、Symbols Nerd Font Mono                                                                                                                                                                             | GUI 中英文等宽字体与状态栏/树图标                                                                          | GUI 推荐   |
+| LSP  | ~rust-analyzer~ 、 ~gopls~ 、 ~clangd~ 、 ~zls~ 、 ~ty~ / ~ruff~ 、 ~bash-language-server~ 、 ~vscode-*-language-server~ 、 ~typescript-language-server~ 、 ~yaml-language-server~ 、 ~tombi~ 、 ~docker-langserver~ | 系统语言、Python、Shell、Web/TS 与配置文件语言服务（Eglot 自动检测）                                       | 按语言可选 |
+| Lisp | ~sbcl~ 、 ~racket~ 、 ~clojure~ / ~clojure-lsp~                                                                                                                                                                      | Common Lisp（ ~M-x sly~ ）、Racket（ ~racket-mode~ ）与 Clojure/ClojureScript（ ~cider~ + ~clojure-lsp~ ） | 按语言可选 |
+| 调试 | ~dlv~ （Delve）、 ~lldb-dap~                                                                                                                                                                                         | Dape 调试适配器                                                                                            | 按语言可选 |
 
 * 快捷键速查
 
@@ -96,22 +96,22 @@
 
 由 [[file:early-init.el][early-init.el]] 与 [[file:init.el][init.el]] 按下列顺序加载：
 
-| 模块                | 职责                                                                       |
-|---------------------+----------------------------------------------------------------------------|
-| [[file:early-init.el][early-init.el]]       | 启动 GC、LSP 缓冲区吞吐、窗口防抖动，关闭菜单栏/工具栏/滚动条              |
-| [[file:init.el][init.el]]             | 注册 ~lisp/~ 、加载 ~custom.el~ 、首次安装依赖并加载各模块                 |
-| [[file:lisp/setup-packages.el][setup-packages.el]]   | 软件源（GNU/NonGNU/MELPA）、 ~my-packages~ 列表与 ~my-install-packages~    |
-| [[file:lisp/setup-core.el][setup-core.el]]       | ~var/~ 状态目录、自动重载、光标记忆、窗口布局撤销、 ~dired~ 与 ~which-key~ |
-| [[file:lisp/setup-ui.el][setup-ui.el]]         | 主题、行号、平滑滚动、图标检测、 ~doom-modeline~ 与 Dashboard              |
-| [[file:lisp/setup-modeline.el][setup-modeline.el]]   | 按缓冲区类型定制的状态栏分段与配色                                         |
-| [[file:lisp/setup-fonts.el][setup-fonts.el]]      | GUI 与 ~emacsclient~ 的 Maple Mono NF CN 字体设置                          |
-| [[file:lisp/setup-tabs.el][setup-tabs.el]]       | 窗口级 ~tab-line~ 标签栏、文件图标与未保存圆点标识                         |
-| [[file:lisp/setup-tree.el][setup-tree.el]]       | 单项目跟随的 Treemacs 文件树与 Nerd 图标                                   |
-| [[file:lisp/setup-terminal.el][setup-terminal.el]]   | Eshell、 ~ghostel-eshell~ 接管与底部按项目复用的 Ghostel                   |
-| [[file:lisp/setup-completion.el][setup-completion.el]] | Vertico 生态、Corfu + Cape 正文补全与 Tempel 模板                          |
-| [[file:lisp/setup-dev.el][setup-dev.el]]        | Tree-sitter、Eglot、Flymake、Xref、Magit、 ~diff-hl~ 与 Dape               |
-| [[file:lisp/setup-lisp.el][setup-lisp.el]]       | Paredit、 ~rainbow-delimiters~ 、IELM、SLY（SBCL）与 ~racket-mode~         |
-| [[file:lisp/setup-org.el][setup-org.el]]        | Org 写作外观、Capture 模板、TODO/Agenda 与 ~org-tempo~                     |
+| 模块                | 职责                                                                                                   |
+|---------------------+--------------------------------------------------------------------------------------------------------|
+| [[file:early-init.el][early-init.el]]       | 启动 GC、LSP 缓冲区吞吐、窗口防抖动，关闭菜单栏/工具栏/滚动条                                          |
+| [[file:init.el][init.el]]             | 注册 ~lisp/~ 、加载 ~custom.el~ 、首次安装依赖并加载各模块                                             |
+| [[file:lisp/setup-packages.el][setup-packages.el]]   | 软件源（GNU/NonGNU/MELPA）、 ~my-packages~ 列表与 ~my-install-packages~                                |
+| [[file:lisp/setup-core.el][setup-core.el]]       | ~var/~ 状态目录、自动重载、光标记忆、窗口布局撤销、 ~dired~ 与 ~which-key~                             |
+| [[file:lisp/setup-ui.el][setup-ui.el]]         | 主题、行号、平滑滚动、图标检测、 ~doom-modeline~ 与 Dashboard                                          |
+| [[file:lisp/setup-modeline.el][setup-modeline.el]]   | 按缓冲区类型定制的状态栏分段与配色                                                                     |
+| [[file:lisp/setup-fonts.el][setup-fonts.el]]      | GUI 与 ~emacsclient~ 的 Maple Mono NF CN 字体设置                                                      |
+| [[file:lisp/setup-tabs.el][setup-tabs.el]]       | 窗口级 ~tab-line~ 标签栏、文件图标与未保存圆点标识                                                     |
+| [[file:lisp/setup-tree.el][setup-tree.el]]       | 单项目跟随的 Treemacs 文件树与 Nerd 图标                                                               |
+| [[file:lisp/setup-terminal.el][setup-terminal.el]]   | Eshell、 ~ghostel-eshell~ 接管与底部按项目复用的 Ghostel                                               |
+| [[file:lisp/setup-completion.el][setup-completion.el]] | Vertico 生态、Corfu + Cape 正文补全与 Tempel 模板                                                      |
+| [[file:lisp/setup-dev.el][setup-dev.el]]        | Tree-sitter、Eglot、Flymake、Xref、Magit、 ~diff-hl~ 与 Dape                                           |
+| [[file:lisp/setup-lisp.el][setup-lisp.el]]       | Paredit、 ~rainbow-delimiters~ 、IELM、SLY、 ~racket-mode~ 与 Clojure（ ~clojure-ts-mode~ / ~cider~ ） |
+| [[file:lisp/setup-org.el][setup-org.el]]        | Org 写作外观、Capture 模板、TODO/Agenda 与 ~org-tempo~                                                 |
 
 * 许可
 

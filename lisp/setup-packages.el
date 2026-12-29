@@ -35,11 +35,13 @@
     dape                 ; DAP 调试器
     zig-mode             ; Zig 主模式
 
-    ;; Lisp 与 Racket（setup-lisp）
+    ;; Lisp、Clojure 与 Racket（setup-lisp）
     paredit              ; S-表达式结构编辑
     rainbow-delimiters   ; 嵌套括号着色
     sly                  ; Common Lisp 交互环境
-    racket-mode)         ; Racket 编辑与 REPL
+    racket-mode          ; Racket 编辑与 REPL
+    clojure-ts-mode      ; Clojure/ClojureScript 主模式
+    cider)               ; Clojure/ClojureScript 交互环境
   "Third-party packages installed and managed by `my-install-packages'.")
 
 (defun my-install-packages ()
